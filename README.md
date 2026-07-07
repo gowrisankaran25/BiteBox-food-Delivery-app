@@ -3,8 +3,6 @@
 A multi-role food delivery web app (Customer, Restaurant, Rider, Admin) with a
 PHP + MySQL backend and a vanilla HTML/CSS/JS frontend.
 
-## What's new in this version
-
 ### Separate animated 3D login portals
 The app opens directly on a clean **Portal Hub** (`index.html`) — no marketing
 landing page. It shows four animated portal cards, and each role has its own
