@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BiteBox — Delivery Rider Panel</title>
+    <!-- CDNs: FontAwesome, Chart.js, Leaflet CSS & JS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/rider.css">
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar hide-mobile" style="z-index: var(--z-sticky);">
+        <div style="padding: var(--space-4) var(--space-5); display: flex; align-items: center; gap: var(--space-2); border-bottom: 1px solid var(--color-border);">
+            <span style="color: var(--color-primary); font-size: 1.8rem; display: inline-block; transform: rotate(-10deg);">🥘</span>
+            <div>
+                <div style="font-family: var(--font-display); font-size: var(--text-base); font-weight: var(--font-weight-bold); color: var(--color-text-primary); line-height: 1;">BiteBox</div>
+                <div style="font-size: 9px; color: var(--color-text-tertiary); font-weight: var(--font-weight-medium); margin-top: 4px; text-transform: uppercase;">Delivery Partner</div>
+            </div>
+        </div>
+        
+        <nav style="display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-4) var(--space-2);">
+            <a href="#dashboard" class="nav-item active" data-view="dashboard">
+                <i class="fa-solid fa-chart-line"></i><span>Rider Home</span>
+            </a>
+            <a href="#available" class="nav-item" data-view="available">
+                <i class="fa-solid fa-basket-shopping"></i><span>Available Orders</span>
+            </a>
+            <a href="#active" class="nav-item" data-view="active">
+                <i class="fa-solid fa-location-arrow"></i><span>Active Delivery</span>
+            </a>
+            <a href="#earnings" class="nav-item" data-view="earnings">
+                <i class="fa-solid fa-wallet"></i><span>My Earnings</span>
+            </a>
+            <a href="#profile" class="nav-item" data-view="profile">
+                <i class="fa-solid fa-user-gear"></i><span>Rider Profile</span>
+            </a>
+        </nav>
+        
+        <div style="margin-top: auto; padding: var(--space-4); border-top: 1px solid var(--color-border); display: flex; align-items: center; justify-content: space-between;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <div class="avatar" style="width: 32px; height: 32px; border-radius: 50%; background: var(--color-primary-gradient); display: flex; align-items: center; justify-content: center; font-weight: var(--font-weight-bold); font-size: var(--text-xs);" id="user-initials">D</div>
+                <div style="min-width: 0;">
+                    <div style="font-size: var(--text-xs); font-weight: var(--font-weight-bold); color: var(--color-text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" id="rider-name">Rider</div>
+                    <div style="font-size: 9px; color: var(--color-text-tertiary);" id="rider-vehicle-label">Motorcycle</div>
+                </div>
+            </div>
+            <button id="logout-btn-sidebar" style="background: none; border: none; color: var(--color-text-tertiary); cursor: pointer; font-size: 1.1rem;" title="Logout"><i class="fa-solid fa-right-from-bracket"></i></button>
+        </div>
+    </aside>
+
+    <!-- Mobile Navigation Bottom Nav -->
+    <nav class="bottom-nav hide-desktop" style="z-index: var(--z-sticky);">
+        <a href="#dashboard" class="bottom-nav-item active" data-view="dashboard">
+            <i class="fa-solid fa-chart-line"></i><span>Home</span>
+        </a>
+        <a href="#available" class="bottom-nav-item" data-view="available">
+            <i class="fa-solid fa-basket-shopping"></i><span>Available</span>
+        </a>
+        <a href="#active" class="bottom-nav-item" data-view="active">
+            <i class="fa-solid fa-location-arrow"></i><span>Active</span>
+        </a>
+        <a href="#earnings" class="bottom-nav-item" data-view="earnings">
+            <i class="fa-solid fa-wallet"></i><span>Earnings</span>
+        </a>
+        <a href="#profile" class="bottom-nav-item" data-view="profile">
+            <i class="fa-solid fa-user-gear"></i><span>Profile</span>
+        </a>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+        <!-- Top Header Header -->
+        <header class="top-header" style="z-index: calc(var(--z-sticky) - 1);">
+            <div style="display: flex; align-items: center; gap: var(--space-3);">
+                <button class="hide-desktop" id="mobile-sidebar-toggle" style="background: none; border: none; color: var(--color-text-primary); font-size: 1.3rem; cursor: pointer;">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <h2 id="view-title-header" style="font-family: var(--font-display); font-size: var(--text-lg); font-weight: var(--font-weight-bold);">
+                    Rider Dashboard
+                </h2>
+            </div>
+
+            <!-- Active Switch Status -->
+            <div style="display: flex; align-items: center; gap: var(--space-4);">
+                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                    <span style="font-size: var(--text-xs); color: var(--color-text-secondary); font-weight: var(--font-weight-semibold);" id="rider-status-text">Offline</span>
+                    <input type="checkbox" id="rider-status-toggle" style="accent-color: var(--color-success);">
+                </label>
+
+                <!-- Notifications Bell -->
+                <div class="dropdown-container">
+                    <button class="header-action" title="Notifications" style="background: none; border: none; color: var(--color-text-primary); font-size: 1.1rem; cursor: pointer; position: relative;">
+                        <i class="fa-regular fa-bell"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dynamic View Contents -->
+        <div class="page-content">
+
+            <!-- VIEW: Dashboard -->
+            <section id="view-dashboard" class="view animate-fade-in">
+                <!-- Offline Warning Box -->
+                <div id="dashboard-offline-overlay" style="text-align: center; padding: var(--space-8) var(--space-4); background: var(--color-bg-secondary); border: 1px dashed var(--color-border); border-radius: var(--radius-xl); margin-bottom: var(--space-6);">
+                    <i class="fa-solid fa-toggle-off" style="font-size: 3.5rem; color: var(--color-text-tertiary); margin-bottom: var(--space-4);"></i>
+                    <h3 style="color: var(--color-text-primary);">You're Currently Offline</h3>
+                    <p style="color: var(--color-text-secondary); font-size: var(--text-sm); margin-top: 4px; margin-bottom: var(--space-4);">Go online using the header status switch to start receiving delivery orders.</p>
+                </div>
+
+                <!-- Online Dashboard view (Hidden by default) -->
+                <div id="dashboard-online-view" class="hidden">
+                    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-5); margin-bottom: var(--space-6);" class="kpi-grid">
+                        <div class="card" style="padding: var(--space-4); background: var(--color-bg-secondary); border: 1px solid var(--color-border); display: flex; flex-direction: column; gap: 4px;">
+                            <div style="font-size: var(--text-xs); color: var(--color-text-tertiary); font-weight: var(--font-weight-bold); text-transform: uppercase;">Deliveries Today</div>
+                            <div style="font-size: var(--text-2xl); font-weight: var(--font-weight-extrabold); color: var(--color-text-primary);" id="kpi-deliveries">0</div>
+                        </div>
+                        <div class="card" style="padding: var(--space-4); background: var(--color-bg-secondary); border: 1px solid var(--color-border); display: flex; flex-direction: column; gap: 4px;">
+                            <div style="font-size: var(--text-xs); color: var(--color-text-tertiary); font-weight: var(--font-weight-bold); text-transform: uppercase;">Earnings Today</div>
+                            <div style="font-size: var(--text-2xl); font-weight: var(--font-weight-extrabold); color: var(--color-text-primary);" id="kpi-earnings">₹0.00</div>
+                        </div>
+                        <div class="card" style="padding: var(--space-4); background: var(--color-bg-secondary); border: 1px solid var(--color-border); display: flex; flex-direction: column; gap: 4px;">
+                            <div style="font-size: var(--text-xs); color: var(--color-text-tertiary); font-weight: var(--font-weight-bold); text-transform: uppercase;">Average Rating</div>
+                            <div style="font-size: var(--text-2xl); font-weight: var(--font-weight-extrabold); color: var(--color-text-primary); display: flex; align-items: center; gap: 6px;">
+                                <span id="kpi-rating">0.0</span><i class="fa-solid fa-star" style="color: var(--color-warning); font-size: 1.1rem;"></i>
+                            </div>
+                        </div>
+                        <div class="card" style="padding: var(--space-4); background: var(--color-bg-secondary); border: 1px solid var(--color-border); display: flex; flex-direction: column; gap: 4px;">
+                            <div style="font-size: var(--text-xs); color: var(--color-text-tertiary); font-weight: var(--font-weight-bold); text-transform: uppercase;">Total Earnings</div>
+                            <div style="font-size: var(--text-2xl); font-weight: var(--font-weight-extrabold); color: var(--color-success);" id="kpi-total-earnings">₹0.00</div>
+                        </div>
+                    </div>
+
+                    <!-- Current Active Delivery shortcut -->
+                    <div id="dash-active-delivery-shortcut" class="hidden" style="margin-bottom: var(--space-6);">
+                        <h3 style="font-family: var(--font-display); font-size: var(--text-sm); font-weight: var(--font-weight-bold); text-transform: uppercase; color: var(--color-text-tertiary); margin-bottom: var(--space-3);">Current Active Job</h3>
+                        <div class="card" style="padding: var(--space-5); background: var(--color-bg-secondary); border: 1px solid var(--color-primary); display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <h4 style="font-family: var(--font-display); font-size: var(--text-base); font-weight: var(--font-weight-bold); color: var(--color-text-primary);" id="dash-active-restaurant">Restaurant Name</h4>
+                                <p style="font-size: var(--text-xs); color: var(--color-text-secondary); margin-top: 4px;" id="dash-active-address">Delivery to: Customer Address</p>
+                            </div>
+                            <a href="#active" class="btn btn-primary" style="padding: var(--space-2) var(--space-5); font-size: var(--text-sm);">View Details & Map</a>
+                        </div>
+                    </div>
+
+                    <!-- Recent deliveries summary -->
+                    <div>
+                        <h3 style="font-family: var(--font-display); font-size: var(--text-sm); font-weight: var(--font-weight-bold); text-transform: uppercase; color: var(--color-text-tertiary); margin-bottom: var(--space-3);">Recent Deliveries</h3>
+                        <div class="card" style="padding: var(--space-4); background: var(--color-bg-secondary); border: 1px solid var(--color-border);">
+                            <div style="display: flex; flex-direction: column; gap: var(--space-3);" id="dash-recent-deliveries-list">
+                                <!-- Injected by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: Available Jobs -->
+            <section id="view-available" class="view hidden animate-fade-in">
+                <div style="display: flex; flex-direction: column; gap: var(--space-4);" id="available-jobs-list">
+                    <!-- Cards injected by JS -->
+                </div>
+
+                <!-- Empty available orders state -->
+                <div id="available-empty-state" class="hidden" style="text-align: center; padding: var(--space-8) 0; color: var(--color-text-secondary);">
+                    <i class="fa-solid fa-map" style="font-size: 3rem; color: var(--color-text-tertiary); margin-bottom: var(--space-4);"></i>
+                    <h4>No Orders Available Right Now</h4>
+                    <p style="font-size: var(--text-xs); margin-top: 4px;">Refreshing automatically. Jobs will appear once restaurants mark orders ready.</p>
+                </div>
+            </section>
+
+            <!-- VIEW: Active Delivery details + Map -->
+            <section id="view-active" class="view hidden animate-fade-in">
+                <!-- If no active delivery -->
+                <div id="active-empty-state" style="text-align: center; padding: var(--space-8) 0; color: var(--color-text-secondary);">
+                    <i class="fa-solid fa-bicycle" style="font-size: 3.5rem; color: var(--color-text-tertiary); margin-bottom: var(--space-4);"></i>
+                    <h3>No Active Delivery Job</h3>
+                    <p style="font-size: var(--text-sm); margin-top: 4px; margin-bottom: var(--space-4);">Check the available tab to accept a delivery request.</p>
+                    <a href="#available" class="btn btn-primary">Find Available Jobs</a>
+                </div>
+
+                <!-- If has active delivery -->
+                <div id="active-delivery-view" class="hidden" style="display: grid; grid-template-columns: 1.5fr 1fr; gap: var(--space-6);">
+                    <!-- Map & Address card -->
+                    <div>
+                        <!-- Map container -->
+                        <div class="card" style="padding: 0; overflow: hidden; border: 1px solid var(--color-border); height: 400px; border-radius: var(--radius-lg); position: relative; margin-bottom: var(--space-5);">
+                            <div id="delivery-map" style="width: 100%; height: 100%;"></div>
+                        </div>
+
+                        <!-- Directions / addresses card -->
+                        <div class="card" style="padding: var(--space-5); background: var(--color-bg-secondary); border: 1px solid var(--color-border);">
+                            <h3 style="font-size: var(--text-base); font-weight: var(--font-weight-bold); margin-bottom: var(--space-4); border-bottom: 1px solid var(--color-border); padding-bottom: var(--space-2);">Route Locations</h3>
+                            
+                            <div style="display: flex; flex-direction: column; gap: var(--space-4);">
+                                <div style="display: flex; gap: var(--space-3); align-items: flex-start;">
+                                    <div style="background: rgba(255, 107, 53, 0.1); color: var(--color-primary); width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; flex-shrink: 0;"><i class="fa-solid fa-store"></i></div>
+                                    <div>
+                                        <div style="font-size: var(--text-xs); color: var(--color-text-tertiary); font-weight: var(--font-weight-bold);">PICKUP STORE</div>
+                                        <strong style="font-size: var(--text-sm); color: var(--color-text-primary);" id="active-pickup-name">Restaurant</strong>
+                                        <p style="font-size: var(--text-xs); color: var(--color-text-secondary); margin-top: 2px;" id="active-pickup-address">Restaurant Address</p>
+                                    </div>
+                                </div>
+                                <div style="display: flex; gap: var(--space-3); align-items: flex-start;">
+                                    <div style="background: rgba(46, 160, 67, 0.1); color: var(--color-success); width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; flex-shrink: 0;"><i class="fa-solid fa-location-dot"></i></div>
+                                    <div>
+                                        <div style="font-size: var(--text-xs); color: var(--color-text-tertiary); font-weight: var(--font-weight-bold);">DELIVERY CUSTOMER</div>
+                                        <strong style="font-size: var(--text-sm); color: var(--color-text-primary);" id="active-customer-name">Customer</strong>
+                                        <p style="font-size: var(--text-xs); color: var(--color-text-secondary); margin-top: 2px;" id="active-customer-address">Customer Address</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Order items & Job actions stepper -->
+                    <div>
+                        <!-- Stepper Status Actions -->
+                        <div class="card" style="padding: var(--space-5); background: var(--color-bg-secondary); border: 1px solid var(--color-border); margin-bottom: var(--space-5);">
+                            <h3 style="font-size: var(--text-base); font-weight: var(--font-weight-bold); margin-bottom: var(--space-4); border-bottom: 1px solid var(--color-border); padding-bottom: var(--space-2);">Update Delivery Progress</h3>
+                            
+                            <div style="display: flex; flex-direction: column; gap: var(--space-3);" id="delivery-actions-wrapper">
+                                <!-- Action Buttons injected by JS based on status -->
+                            </div>
+                        </div>
+
+                        <!-- Order Summary -->
+                        <div class="card" style="padding: var(--space-5); background: var(--color-bg-secondary); border: 1px solid var(--color-border);">
+                            <h3 style="font-size: var(--text-base); font-weight: var(--font-weight-bold); margin-bottom: var(--space-4); border-bottom: 1px solid var(--color-border); padding-bottom: var(--space-2);">Order Details</h3>
+                            <div style="font-size: var(--text-sm); color: var(--color-text-secondary); margin-bottom: var(--space-3);">
+                                Order Number: <strong style="color: var(--color-text-primary);" id="active-order-number">#QB-XXXX-XXXX</strong>
+                            </div>
+                            <div style="display: flex; flex-direction: column; gap: var(--space-2); border-bottom: 1px solid var(--color-border); padding-bottom: var(--space-3); margin-bottom: var(--space-3);" id="active-items-list">
+                                <!-- Injected by JS -->
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <span style="font-size: var(--text-xs); color: var(--color-text-secondary);">Your Delivery Earnings:</span>
+                                <strong style="font-size: var(--text-sm); color: var(--color-success);" id="active-earnings">₹0.00</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: Earnings summary -->
+            <section id="view-earnings" class="view hidden animate-fade-in">
+                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-4); margin-bottom: var(--space-6);" class="kpi-grid">
+                    <div class="card" style="padding: var(--space-4); background: var(--color-bg-secondary); border: 1px solid var(--color-border); text-align: center;">
+                        <div style="font-size: var(--text-xs); color: var(--color-text-tertiary); font-weight: var(--font-weight-bold);">Today</div>
+                        <h3 style="font-size: var(--text-xl); font-weight: var(--font-weight-extrabold); color: var(--color-text-primary); margin-top: 4px;" id="earnings-today">₹0.00</h3>
+                    </div>
+                    <div class="card" style="padding: var(--space-4); background: var(--color-bg-secondary); border: 1px solid var(--color-border); text-align: center;">
+                        <div style="font-size: var(--text-xs); color: var(--color-text-tertiary); font-weight: var(--font-weight-bold);">This Week</div>
+                        <h3 style="font-size: var(--text-xl); font-weight: var(--font-weight-extrabold); color: var(--color-text-primary); margin-top: 4px;" id="earnings-week">₹0.00</h3>
+                    </div>
+                    <div class="card" style="padding: var(--space-4); background: var(--color-bg-secondary); border: 1px solid var(--color-border); text-align: center;">
+                        <div style="font-size: var(--text-xs); color: var(--color-text-tertiary); font-weight: var(--font-weight-bold);">This Month</div>
+                        <h3 style="font-size: var(--text-xl); font-weight: var(--font-weight-extrabold); color: var(--color-text-primary); margin-top: 4px;" id="earnings-month">₹0.00</h3>
+                    </div>
+                    <div class="card" style="padding: var(--space-4); background: var(--color-bg-secondary); border: 1px solid var(--color-border); text-align: center;">
+                        <div style="font-size: var(--text-xs); color: var(--color-text-tertiary); font-weight: var(--font-weight-bold);">All Time</div>
+                        <h3 style="font-size: var(--text-xl); font-weight: var(--font-weight-extrabold); color: var(--color-success); margin-top: 4px;" id="earnings-all">₹0.00</h3>
+                    </div>
+                </div>
+
+                <!-- Earnings Weekly Bar Chart -->
+                <div class="card" style="padding: var(--space-5); background: var(--color-bg-secondary); border: 1px solid var(--color-border); margin-bottom: var(--space-6);">
+                    <h3 style="font-size: var(--text-sm); font-weight: var(--font-weight-bold); color: var(--color-text-primary); margin-bottom: var(--space-4);">Weekly Earnings Summary</h3>
+                    <div class="chart-container">
+                        <canvas id="earnings-bar-chart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Delivery History List -->
+                <div class="card" style="padding: var(--space-5); background: var(--color-bg-secondary); border: 1px solid var(--color-border);">
+                    <h3 style="font-size: var(--text-sm); font-weight: var(--font-weight-bold); color: var(--color-text-primary); margin-bottom: var(--space-4);">Job Delivery Logs</h3>
+                    <div style="overflow-x: auto;">
+                        <table style="width: 100%; border-collapse: collapse; font-size: var(--text-sm); text-align: left;" class="data-table">
+                            <thead>
+                                <tr style="border-bottom: 2px solid var(--color-border); height: 40px; color: var(--color-text-secondary);">
+                                    <th>Date Placed</th>
+                                    <th>Order Number</th>
+                                    <th>Restaurant</th>
+                                    <th>Earnings (₹)</th>
+                                    <th>Customer Review</th>
+                                </tr>
+                            </thead>
+                            <tbody id="earnings-history-rows">
+                                <!-- Injected by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: Rider Profile -->
+            <section id="view-profile" class="view hidden animate-fade-in">
+                <div style="display: grid; grid-template-columns: 1fr 1.2fr; gap: var(--space-6);">
+                    <!-- Profile Form -->
+                    <div class="card" style="padding: var(--space-5); background: var(--color-bg-secondary); border: 1px solid var(--color-border);">
+                        <h3 style="font-size: var(--text-base); font-weight: var(--font-weight-bold); margin-bottom: var(--space-4);">Rider Details</h3>
+                        <form id="rider-info-form">
+                            <div class="form-group" style="margin-bottom: var(--space-3);">
+                                <label class="form-label">Full Name</label>
+                                <input type="text" id="profile-name" class="form-control" required>
+                            </div>
+                            <div class="form-group" style="margin-bottom: var(--space-3);">
+                                <label class="form-label">Email Address</label>
+                                <input type="email" id="profile-email" class="form-control" required>
+                            </div>
+                            <div class="form-group" style="margin-bottom: var(--space-4);">
+                                <label class="form-label">Phone Number</label>
+                                <input type="tel" id="profile-phone" class="form-control">
+                            </div>
+                            <button type="submit" class="btn btn-primary" style="width: 100%;">Save Info</button>
+                        </form>
+                    </div>
+
+                    <!-- Vehicle details -->
+                    <div style="display: flex; flex-direction: column; gap: var(--space-5);">
+                        <div class="card" style="padding: var(--space-5); background: var(--color-bg-secondary); border: 1px solid var(--color-border);">
+                            <h3 style="font-size: var(--text-base); font-weight: var(--font-weight-bold); margin-bottom: var(--space-4);">Vehicle Configuration</h3>
+                            <form id="rider-vehicle-form">
+                                <div class="form-group" style="margin-bottom: var(--space-3);">
+                                    <label class="form-label">Vehicle Type</label>
+                                    <select id="rider-vehicle-select" class="form-control">
+                                        <option value="motorcycle">Motorcycle / Scooter</option>
+                                        <option value="bicycle">Bicycle</option>
+                                        <option value="car">Car</option>
+                                    </select>
+                                </div>
+                                <div class="form-group" style="margin-bottom: var(--space-4);">
+                                    <label class="form-label">License Plate Number</label>
+                                    <input type="text" id="rider-license-input" class="form-control" required>
+                                </div>
+                                <button type="submit" class="btn btn-secondary" style="width: 100%;">Save Vehicle Details</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Core Scripts -->
+    <script src="../js/api.js"></script>
+    <script src="../js/notifications.js"></script>
+    <script src="../js/utils.js"></script>
+    <script src="../js/rider.js"></script>
+</body>
+</html>

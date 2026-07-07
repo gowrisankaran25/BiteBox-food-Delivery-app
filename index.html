@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BiteBox — Choose Your Portal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/landing.css">
+</head>
+<body>
+    <div class="portal-hub">
+        <!-- Floating Food Emojis -->
+        <div class="floating-emojis" id="floating-emojis"></div>
+
+        <div class="portal-hub-inner animate-scale-in">
+            <div class="portal-hub-brand">
+                <span style="color: var(--color-primary); font-size: 2.4rem; display: inline-block; transform: rotate(-10deg);">🥘</span>
+                <span>BiteBox</span>
+            </div>
+            <h1 class="portal-hub-title">Choose your portal</h1>
+            <p class="portal-hub-subtitle">Each role has its own secure, animated sign-in experience.</p>
+
+            <div class="portal-grid portal-grid-wide">
+                <a href="customer/login.html" class="portal-link hub-customer">
+                    <span class="portal-link-icon"><i class="fa-solid fa-utensils"></i></span>
+                    <span class="portal-link-title">Customer</span>
+                    <span class="portal-link-sub">Order &amp; track your food</span>
+                    <i class="fa-solid fa-arrow-right portal-link-arrow"></i>
+                </a>
+                <a href="restaurant/login.html" class="portal-link hub-restaurant">
+                    <span class="portal-link-icon"><i class="fa-solid fa-store"></i></span>
+                    <span class="portal-link-title">Restaurant</span>
+                    <span class="portal-link-sub">Manage your kitchen &amp; menu</span>
+                    <i class="fa-solid fa-arrow-right portal-link-arrow"></i>
+                </a>
+                <a href="rider/login.html" class="portal-link hub-rider">
+                    <span class="portal-link-icon"><i class="fa-solid fa-motorcycle"></i></span>
+                    <span class="portal-link-title">Rider</span>
+                    <span class="portal-link-sub">Accept deliveries &amp; earn</span>
+                    <i class="fa-solid fa-arrow-right portal-link-arrow"></i>
+                </a>
+                <a href="admin/login.html" class="portal-link hub-admin">
+                    <span class="portal-link-icon"><i class="fa-solid fa-user-shield"></i></span>
+                    <span class="portal-link-title">Admin</span>
+                    <span class="portal-link-sub">Control the whole platform</span>
+                    <i class="fa-solid fa-arrow-right portal-link-arrow"></i>
+                </a>
+            </div>
+
+            <p class="portal-hub-hint">
+                <i class="fa-solid fa-circle-info"></i>
+                New here? Pick a portal and choose <strong>Create one</strong> to register.
+            </p>
+        </div>
+
+        <footer class="portal-hub-footer">
+            &copy; 2026 QuickBite Food Delivery Platform. All rights reserved.
+        </footer>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/notifications.js"></script>
+    <script src="js/landing.js"></script>
+</body>
+</html>

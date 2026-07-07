@@ -1,0 +1,75 @@
+/* ============================================================
+   BiteBox Rider Panel — Custom Styles
+   ============================================================ */
+
+/* ── Layout ── */
+.main-content {
+    margin-left: var(--sidebar-width);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+@media (max-width: 768px) {
+    .main-content {
+        margin-left: 0 !important;
+    }
+    
+    .kpi-grid, .charts-layout, #active-delivery-view {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+/* ── Offline overlay ── */
+#dashboard-offline-overlay {
+    box-shadow: var(--shadow-sm);
+    transition: all var(--transition-base);
+}
+
+/* ── Map ── */
+#delivery-map {
+    width: 100%;
+    height: 100%;
+    background: #111827;
+}
+
+/* ── Table Styling ── */
+.data-table th, .data-table td {
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.data-table tbody tr:hover {
+    background: var(--color-bg-hover);
+}
+
+/* ── Stepper delivery buttons ── */
+.delivery-step-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-secondary);
+    width: 100%;
+    cursor: not-allowed;
+    transition: all var(--transition-base);
+}
+
+.delivery-step-btn.active {
+    background: var(--color-primary-gradient);
+    color: white;
+    border-color: transparent;
+    cursor: pointer;
+    box-shadow: var(--shadow-md);
+}
+
+.delivery-step-btn.completed {
+    background: var(--color-success-bg);
+    color: var(--color-success);
+    border-color: var(--color-success);
+    cursor: default;
+}

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BiteBox — Restaurant Console</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/auth.css">
+</head>
+<body class="auth-page portal-restaurant"
+      data-role="restaurant"
+      data-home="./index.html"
+      data-demo-email="rajesh@email.com"
+      data-demo-pass="password123"
+      data-register="true">
+
+    <!-- ── Restaurant 3D Scene: rotating pyramids + plate orbs ── -->
+    <div class="scene-3d">
+        <div class="float slow" style="left: 14%; top: 30%;">
+            <div class="pyramid"><span></span><span></span><span></span><span></span></div>
+        </div>
+        <div class="float fast" style="right: 16%; top: 22%;">
+            <div class="pyramid"><span></span><span></span><span></span><span></span></div>
+        </div>
+        <div class="sphere" style="right: 24%; bottom: 14%; width: 120px; height: 120px;"></div>
+        <div class="ring" style="left: 24%; bottom: 12%; width: 120px; height: 120px;"></div>
+        <div class="float" style="right: 38%; top: 12%;">
+            <div class="cube" style="--cs: 80px;">
+                <span><i class="fa-solid fa-utensils" style="color:#fff;font-size:1.6rem;"></i></span>
+                <span><i class="fa-solid fa-bowl-food" style="color:#fff;font-size:1.6rem;"></i></span>
+                <span></span><span></span><span></span><span></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="auth-shell">
+        <div class="auth-card portal-card animate-scale-in">
+            <div style="display:flex;align-items:center;justify-content:center;gap:var(--space-2);font-family:var(--font-display);font-size:var(--text-2xl);font-weight:var(--font-weight-bold);margin-bottom:var(--space-4);">
+                <span style="color:var(--portal-accent);font-size:2rem;transform:rotate(-10deg);display:inline-block;">🍽️</span>
+                <span style="color:var(--color-text-primary);">BiteBox</span>
+            </div>
+
+            <div style="text-align:center;margin-bottom:var(--space-5);">
+                <div class="portal-badge"><i class="fa-solid fa-store"></i></div>
+                <h3 id="portal-title" style="font-size:var(--text-lg);font-weight:var(--font-weight-bold);color:var(--color-text-primary);">Restaurant Portal</h3>
+                <p id="portal-subtitle" style="font-size:var(--text-xs);color:var(--color-text-tertiary);margin-top:4px;">Manage your menu, orders and kitchen</p>
+            </div>
+
+            <button type="button" id="demo-fill" class="demo-fill">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Fill demo restaurant credentials
+            </button>
+
+            <form id="auth-form" novalidate>
+                <div id="register-fields" class="reg-only hidden">
+                    <div class="form-group" style="margin-bottom:var(--space-4);">
+                        <label class="form-label" for="reg-name">Owner Name</label>
+                        <input class="form-control" type="text" id="reg-name" data-req placeholder="Rajesh Kumar">
+                    </div>
+                    <div class="form-group" style="margin-bottom:var(--space-4);">
+                        <label class="form-label" for="reg-phone">Phone Number</label>
+                        <input class="form-control" type="tel" id="reg-phone" placeholder="9876543210">
+                    </div>
+                    <div class="form-group" style="margin-bottom:var(--space-4);">
+                        <label class="form-label" for="reg-rest-name">Restaurant Name</label>
+                        <input class="form-control" type="text" id="reg-rest-name" placeholder="Spice Garden">
+                    </div>
+                    <div class="form-group" style="margin-bottom:var(--space-4);">
+                        <label class="form-label" for="reg-cuisine">Cuisine Type</label>
+                        <input class="form-control" type="text" id="reg-cuisine" placeholder="Indian, Tandoor, Curry">
+                    </div>
+                    <div class="form-group" style="margin-bottom:var(--space-4);">
+                        <label class="form-label" for="reg-address">Restaurant Address</label>
+                        <input class="form-control" type="text" id="reg-address" placeholder="123 Food Street, Sector 5">
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom:var(--space-4);">
+                    <label class="form-label" for="email">Owner Email</label>
+                    <input class="form-control" type="email" id="email" required placeholder="owner@kitchen.com">
+                </div>
+
+                <div class="form-group" style="margin-bottom:var(--space-3);">
+                    <label class="form-label" for="password">Password</label>
+                    <div class="password-wrap">
+                        <input class="form-control" type="password" id="password" required placeholder="••••••••">
+                        <button type="button" class="toggle-pw" id="toggle-pw" aria-label="Show password"><i class="fa-solid fa-eye"></i></button>
+                    </div>
+                    <div class="caps-hint" id="caps-hint"><i class="fa-solid fa-triangle-exclamation"></i> Caps Lock is on</div>
+                </div>
+
+                <div class="form-group reg-only hidden" style="margin-bottom:var(--space-4);">
+                    <label class="form-label" for="reg-confirm">Confirm Password</label>
+                    <input class="form-control" type="password" id="reg-confirm" data-req placeholder="••••••••">
+                </div>
+
+                <div class="auth-switch-row">
+                    <label style="display:flex;align-items:center;gap:6px;color:var(--color-text-secondary);cursor:pointer;">
+                        <input type="checkbox" id="remember-me"> Remember me
+                    </label>
+                    <a href="#" id="forgot-link" class="link-accent">Forgot password?</a>
+                </div>
+
+                <button type="submit" class="btn btn-block btn-portal" style="margin-bottom:var(--space-4);">
+                    <span id="submit-text">Sign In</span>
+                </button>
+            </form>
+
+            <div style="text-align:center;font-size:var(--text-xs);color:var(--color-text-secondary);margin-bottom:var(--space-4);">
+                <span id="toggle-mode-text">Want to partner with us?</span>
+                <a href="#" id="toggle-mode" class="link-accent">Create one</a>
+            </div>
+
+            <a href="../index.html" class="btn btn-secondary btn-block" style="font-size:var(--text-sm);">
+                <i class="fa-solid fa-arrow-left" style="margin-right:6px;"></i> Back to Portal Hub
+            </a>
+        </div>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/notifications.js"></script>
+    <script src="../js/utils.js"></script>
+    <script src="../js/auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BiteBox — Customer Panel</title>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/customer.css?v=2">
+    
+    <!-- Leaflet JS (for Live Mapping) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+</head>
+<body>
+    <!-- Top Header -->
+    <header class="top-header" style="z-index: var(--z-sticky);">
+        <div style="display: flex; align-items: center; gap: var(--space-3);">
+            <a href="#home" style="display: flex; align-items: center; gap: 6px; font-family: var(--font-display); font-size: var(--text-lg); font-weight: var(--font-weight-bold); color: var(--color-text-primary); text-decoration: none;">
+                <span style="color: var(--color-primary); font-size: 1.6rem; display: inline-block; transform: rotate(-10deg);">🥘</span>
+                <span class="hide-mobile">BiteBox</span>
+            </a>
+            
+            <!-- Desktop Navigation Links -->
+            <nav class="hide-mobile" style="display: flex; gap: var(--space-4); margin-left: var(--space-6);">
+                <a href="#home" class="desktop-nav-link" style="color: var(--color-text-primary); text-decoration: none; font-weight: var(--font-weight-medium);"><i class="fa-solid fa-house" style="margin-right: 6px; font-size: 0.9em;"></i>Home</a>
+                <a href="#search" class="desktop-nav-link" style="color: var(--color-text-primary); text-decoration: none; font-weight: var(--font-weight-medium);"><i class="fa-solid fa-magnifying-glass" style="margin-right: 6px; font-size: 0.9em;"></i>Search</a>
+                <a href="#orders" class="desktop-nav-link" style="color: var(--color-text-primary); text-decoration: none; font-weight: var(--font-weight-medium);"><i class="fa-solid fa-receipt" style="margin-right: 6px; font-size: 0.9em;"></i>Orders</a>
+            </nav>
+        </div>
+
+        <!-- Location Bar -->
+        <div class="header-location" style="display: flex; align-items: center; gap: 6px; background: var(--color-bg-elevated); padding: var(--space-2) var(--space-4); border-radius: var(--radius-full); max-width: 400px; width: 100%; margin: 0 var(--space-4); cursor: pointer;">
+            <i class="fa-solid fa-location-dot" style="color: var(--color-primary);"></i>
+            <span id="current-address-label" style="font-size: var(--text-sm); font-weight: var(--font-weight-medium); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--color-text-primary);">Select delivery address...</span>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: var(--space-4);">
+            <!-- Favorites Shortcut -->
+            <a href="#favorites" class="header-action" title="Favorites" style="color: var(--color-text-primary); font-size: 1.2rem; position: relative; text-decoration: none;">
+                <i class="fa-regular fa-heart"></i>
+            </a>
+
+            <!-- Notifications Bell -->
+            <div class="dropdown-container" id="notif-dropdown-container">
+                <button class="header-action" id="notif-bell-btn" title="Notifications" style="background: none; border: none; color: var(--color-text-primary); font-size: 1.2rem; cursor: pointer; position: relative;">
+                    <i class="fa-regular fa-bell"></i>
+                    <span class="badge badge-primary hidden" id="notif-badge" style="position: absolute; top: -6px; right: -6px; padding: 2px 6px; font-size: 10px;">0</span>
+                </button>
+                <div class="dropdown-menu dropdown-menu-right" id="notif-dropdown-menu" style="width: 320px; max-height: 400px; overflow-y: auto; padding: 0;">
+                    <div style="padding: var(--space-3); border-bottom: 1px solid var(--color-border); display: flex; justify-content: space-between; align-items: center;">
+                        <h4 style="margin: 0; font-size: var(--text-sm); font-weight: var(--font-weight-bold);">Notifications</h4>
+                        <button id="mark-all-read-btn" style="background: none; border: none; color: var(--color-text-link); font-size: var(--text-xs); cursor: pointer;">Mark all read</button>
+                    </div>
+                    <div id="notifications-list" style="padding: 0;">
+                        <!-- Injected by JS -->
+                        <div style="padding: var(--space-4); text-align: center; color: var(--color-text-tertiary); font-size: var(--text-sm);">
+                            No new notifications
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Dropdown -->
+            <div class="dropdown-container">
+                <a href="#profile" class="avatar-btn" style="background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: var(--space-2); text-decoration: none;">
+                    <div class="avatar" style="width: 36px; height: 36px; border-radius: var(--radius-full); background: var(--color-primary-gradient); display: flex; align-items: center; justify-content: center; color: white; font-weight: var(--font-weight-bold); font-size: var(--text-sm);" id="user-avatar-initials">
+                        U
+                    </div>
+                </a>
+                <div class="dropdown-menu dropdown-menu-right" style="width: 200px;">
+                    <div style="padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-border);">
+                        <div id="username-display" style="font-weight: var(--font-weight-bold); color: var(--color-text-primary); font-size: var(--text-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">User</div>
+                        <div id="userrole-display" class="badge badge-info" style="font-size: 10px; margin-top: 4px;">Customer</div>
+                    </div>
+                    <a href="#profile" class="dropdown-item"><i class="fa-regular fa-user"></i> My Profile</a>
+                    <a href="#orders" class="dropdown-item"><i class="fa-solid fa-list-check"></i> My Orders</a>
+                    <div class="dropdown-divider"></div>
+                    <button class="dropdown-item text-danger" id="logout-btn" style="width: 100%; text-align: left; background: none; border: none; font-family: inherit; font-size: inherit; cursor: pointer;">
+                        <i class="fa-solid fa-right-from-bracket"></i> Log Out
+                    </button>
+                </div>
+            </div>
+
+            <!-- Logout Button (Always Visible) -->
+            <button class="btn btn-secondary" id="logout-btn-header" style="padding: var(--space-2) var(--space-4); font-size: var(--text-sm);">
+                <i class="fa-solid fa-right-from-bracket"></i> <span class="hide-mobile">Logout</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Bottom Mobile Navigation Bar -->
+    <nav class="bottom-nav hide-desktop" style="z-index: var(--z-sticky);">
+        <a href="#home" class="bottom-nav-item active" data-view="home">
+            <i class="fa-solid fa-house"></i>
+            <span>Home</span>
+        </a>
+        <a href="#search" class="bottom-nav-item" data-view="search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <span>Search</span>
+        </a>
+        <a href="#orders" class="bottom-nav-item" data-view="orders">
+            <i class="fa-solid fa-receipt"></i>
+            <span>Orders</span>
+        </a>
+        <a href="#cart" class="bottom-nav-item" data-view="cart" style="position: relative;">
+            <i class="fa-solid fa-cart-shopping"></i>
+            <span>Cart</span>
+            <span class="badge badge-primary hidden" id="cart-badge-bottom" style="position: absolute; top: 4px; right: 18px; padding: 2px 5px; font-size: 9px;">0</span>
+        </a>
+        <a href="#profile" class="bottom-nav-item" data-view="profile">
+            <i class="fa-solid fa-circle-user"></i>
+            <span>Profile</span>
+        </a>
+    </nav>
+
+    <!-- Main Container -->
+    <main class="container" style="padding-top: var(--space-4); padding-bottom: var(--space-8);">
+
+        <!-- VIEW: Home -->
+        <section id="view-home" class="view animate-fade-in">
+            <div style="margin-bottom: var(--space-6);">
+                <h2 style="font-family: var(--font-display); font-size: var(--text-2xl); font-weight: var(--font-weight-extrabold); color: var(--color-text-primary);">
+                    Welcome back, <span id="welcome-name">Foodie</span>! 👋
+                </h2>
+                <p style="color: var(--color-text-secondary); font-size: var(--text-sm);">What delicious meal are we ordering today?</p>
+            </div>
+
+            <!-- Category Filter Horizontal Scroll -->
+            <div class="category-scroll-container" style="margin-bottom: var(--space-6);">
+                <div class="category-scroll-wrapper" id="category-scroll">
+                    <!-- Categories injected by JS -->
+                </div>
+            </div>
+
+            <!-- Featured Restaurants Grid -->
+            <div style="margin-bottom: var(--space-6);">
+                <h3 style="font-family: var(--font-display); font-size: var(--text-lg); font-weight: var(--font-weight-bold); margin-bottom: var(--space-4); display: flex; align-items: center; justify-content: space-between;">
+                    <span>Featured Restaurants</span>
+                    <span style="font-size: var(--text-xs); color: var(--color-text-tertiary); font-weight: var(--font-weight-normal);">Popular Choices</span>
+                </h3>
+                <div class="restaurant-grid" id="restaurant-grid-home">
+                    <!-- Restaurant cards injected by JS -->
+                </div>
+            </div>
+
+            <!-- Trending Items Section -->
+            <div>
+                <h3 style="font-family: var(--font-display); font-size: var(--text-lg); font-weight: var(--font-weight-bold); margin-bottom: var(--space-4);">
+                    Trending Items
+                </h3>
+                <div style="display: flex; gap: var(--space-4); overflow-x: auto; padding-bottom: var(--space-3);" id="trending-items-scroll">
+                    <!-- Trending items injected by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW: Search -->
+        <section id="view-search" class="view hidden animate-fade-in">
+            <div style="margin-bottom: var(--space-6);">
+                <div style="position: relative;">
+                    <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--color-text-tertiary); font-size: 1.1rem;"></i>
+                    <input type="text" id="search-input" class="form-control" placeholder="Search restaurant name, cuisine, or food item..." style="padding-left: var(--space-8); height: 50px; font-size: var(--text-base);">
+                </div>
+            </div>
+
+            <!-- Filter Chips Row -->
+            <div style="display: flex; gap: 8px; overflow-x: auto; padding-bottom: var(--space-4); margin-bottom: var(--space-4);" id="filter-chips">
+                <button class="filter-chip active" data-filter="all">All</button>
+                <button class="filter-chip" data-filter="veg"><span style="color: #2ea043; font-size: 9px; margin-right: 4px;">🟢</span> Veg Only</button>
+                <button class="filter-chip" data-filter="non-veg"><span style="color: #f85149; font-size: 9px; margin-right: 4px;">🔴</span> Non-Veg</button>
+                <button class="filter-chip" data-filter="rating-4">Rating 4.0+</button>
+                <button class="filter-chip" data-filter="rating-3.5">Rating 3.5+</button>
+                <button class="filter-chip" data-filter="fast">Fast Delivery</button>
+                <button class="filter-chip" data-filter="budget-300">Under ₹300</button>
+                <button class="filter-chip" data-filter="budget-500">Under ₹500</button>
+                <button class="filter-chip" data-filter="pure-veg">Pure Veg</button>
+                <button class="filter-chip" data-filter="offers">Offers</button>
+            </div>
+
+            <!-- Advanced Filters Section -->
+            <div style="background: var(--color-bg-secondary); border-radius: var(--radius-lg); padding: var(--space-4); margin-bottom: var(--space-6); border: 1px solid var(--color-border);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-3);">
+                    <h4 style="margin: 0; font-size: var(--text-sm); font-weight: var(--font-weight-bold);">Advanced Filters</h4>
+                    <button id="clear-filters-btn" style="background: none; border: none; color: var(--color-text-link); font-size: var(--text-xs); cursor: pointer;">Clear All</button>
+                </div>
+                
+                <!-- Cuisine Filters -->
+                <div style="margin-bottom: var(--space-4);">
+                    <label style="font-size: var(--text-xs); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary); margin-bottom: var(--space-2); display: block;">Cuisine</label>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;" id="cuisine-filters">
+                        <button class="filter-chip-sm" data-cuisine="north-indian">North Indian</button>
+                        <button class="filter-chip-sm" data-cuisine="south-indian">South Indian</button>
+                        <button class="filter-chip-sm" data-cuisine="chinese">Chinese</button>
+                        <button class="filter-chip-sm" data-cuisine="italian">Italian</button>
+                        <button class="filter-chip-sm" data-cuisine="pizza">Pizza</button>
+                        <button class="filter-chip-sm" data-cuisine="biryani">Biryani</button>
+                        <button class="filter-chip-sm" data-cuisine="burger">Burgers</button>
+                        <button class="filter-chip-sm" data-cuisine="desserts">Desserts</button>
+                    </div>
+                </div>
+
+                <!-- Cost Filter -->
+                <div style="margin-bottom: var(--space-4);">
+                    <label style="font-size: var(--text-xs); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary); margin-bottom: var(--space-2); display: block;">Cost for Two</label>
+                    <div style="display: flex; gap: 8px;" id="cost-filters">
+                        <button class="filter-chip-sm" data-cost="0-300">₹0 - ₹300</button>
+                        <button class="filter-chip-sm" data-cost="300-500">₹300 - ₹500</button>
+                        <button class="filter-chip-sm" data-cost="500-1000">₹500 - ₹1000</button>
+                        <button class="filter-chip-sm" data-cost="1000+">₹1000+</button>
+                    </div>
+                </div>
+
+                <!-- Rating Filter -->
+                <div>
+                    <label style="font-size: var(--text-xs); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary); margin-bottom: var(--space-2); display: block;">Rating</label>
+                    <div style="display: flex; gap: 8px;" id="rating-filters">
+                        <button class="filter-chip-sm" data-rating="4.5">4.5+</button>
+                        <button class="filter-chip-sm" data-rating="4.0">4.0+</button>
+                        <button class="filter-chip-sm" data-rating="3.5">3.5+</button>
+                        <button class="filter-chip-sm" data-rating="3.0">3.0+</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="restaurant-grid" id="search-results-grid">
+                <!-- Search results injected by JS -->
+            </div>
+            
+            <div id="search-empty-state" class="hidden" style="text-align: center; padding: var(--space-8) 0; color: var(--color-text-secondary);">
+                <i class="fa-regular fa-face-frown" style="font-size: 3rem; color: var(--color-text-tertiary); margin-bottom: var(--space-4);"></i>
+                <h4>No Restaurants Found</h4>
+                <p style="font-size: var(--text-sm); margin-top: 4px;">Try checking spelling or using simpler terms.</p>
+            </div>
+        </section>
+
+        <!-- VIEW: Restaurant Detail -->
+        <section id="view-restaurant" class="view hidden animate-fade-in">
+            <!-- Restaurant Banner -->
+            <div class="restaurant-banner-card" id="rest-detail-banner">
+                <!-- Injected by JS -->
+            </div>
+
+            <!-- Menu Layout -->
+            <div style="display: grid; grid-template-columns: 240px 1fr; gap: var(--space-6); margin-top: var(--space-6);">
+                <!-- Category Tabs Menu Sidebar -->
+                <div class="menu-sidebar hide-mobile" id="rest-menu-sidebar" style="position: sticky; top: 80px; height: fit-content; background: var(--color-bg-secondary); border-radius: var(--radius-lg); padding: var(--space-4); border: 1px solid var(--color-border);">
+                    <h4 style="font-size: var(--text-sm); font-weight: var(--font-weight-bold); text-transform: uppercase; letter-spacing: var(--letter-spacing-wide); color: var(--color-text-tertiary); margin-bottom: var(--space-3);">Menu Categories</h4>
+                    <div style="display: flex; flex-direction: column; gap: 4px;" id="rest-menu-categories-list">
+                        <!-- Categories injected by JS -->
+                    </div>
+                </div>
+
+                <!-- Menu Items List Column -->
+                <div>
+                    <!-- Mobile Category Tabs (Horizontal Scroll) -->
+                    <div class="category-scroll-container hide-desktop" style="margin-bottom: var(--space-4);">
+                        <div class="category-scroll-wrapper" id="rest-menu-categories-scroll-mobile">
+                            <!-- Mobile Categories injected by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Items Container -->
+                    <div id="menu-items-sections">
+                        <!-- Food categories and their items list injected by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Restaurant Reviews Section -->
+            <div style="margin-top: var(--space-8);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-4);">
+                    <h3 style="font-family: var(--font-display); font-size: var(--text-lg); font-weight: var(--font-weight-bold);">Reviews & Ratings</h3>
+                    <button class="btn btn-secondary" id="write-review-btn" style="padding: var(--space-2) var(--space-4); font-size: var(--text-sm);">
+                        <i class="fa-solid fa-pen" style="margin-right: 6px;"></i> Write Review
+                    </button>
+                </div>
+
+                <!-- Rating Summary -->
+                <div class="card" style="padding: var(--space-5); background: var(--color-bg-secondary); border: 1px solid var(--color-border); margin-bottom: var(--space-4);">
+                    <div style="display: flex; align-items: center; gap: var(--space-6);">
+                        <div style="text-align: center;">
+                            <div id="rest-average-rating" style="font-size: 3rem; font-weight: var(--font-weight-extrabold); color: var(--color-text-primary);">4.2</div>
+                            <div style="display: flex; gap: 2px; margin-top: 4px; justify-content: center;">
+                                <i class="fa-solid fa-star" style="color: #e3b341;"></i>
+                                <i class="fa-solid fa-star" style="color: #e3b341;"></i>
+                                <i class="fa-solid fa-star" style="color: #e3b341;"></i>
+                                <i class="fa-solid fa-star" style="color: #e3b341;"></i>
+                                <i class="fa-regular fa-star" style="color: #e3b341;"></i>
+                            </div>
+                            <div style="font-size: var(--text-xs); color: var(--color-text-tertiary); margin-top: 4px;" id="rest-total-reviews">Based on 128 reviews</div>
+                        </div>
+                        <div style="flex: 1;">
+                            <div style="display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-2);">
+                                <span style="font-size: var(--text-xs); width: 30px;">5</span>
+                                <div style="flex: 1; height: 8px; background: var(--color-border); border-radius: 4px; overflow: hidden;">
+                                    <div style="width: 70%; height: 100%; background: #2ea043;"></div>
+                                </div>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-2);">
+                                <span style="font-size: var(--text-xs); width: 30px;">4</span>
+                                <div style="flex: 1; height: 8px; background: var(--color-border); border-radius: 4px; overflow: hidden;">
+                                    <div style="width: 20%; height: 100%; background: #2ea043;"></div>
+                                </div>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-2);">
+                                <span style="font-size: var(--text-xs); width: 30px;">3</span>
+                                <div style="flex: 1; height: 8px; background: var(--color-border); border-radius: 4px; overflow: hidden;">
+                                    <div style="width: 8%; height: 100%; background: #e3b341;"></div>
+                                </div>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-2);">
+                                <span style="font-size: var(--text-xs); width: 30px;">2</span>
+                                <div style="flex: 1; height: 8px; background: var(--color-border); border-radius: 4px; overflow: hidden;">
+                                    <div style="width: 2%; height: 100%; background: #f85149;"></div>
+                                </div>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: var(--space-2);">
+                                <span style="font-size: var(--text-xs); width: 30px;">1</span>
+                                <div style="flex: 1; height: 8px; background: var(--color-border); border-radius: 4px; overflow: hidden;">
+                                    <div style="width: 0%; height: 100%; background: #f85149;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reviews List -->
+                <div id="restaurant-reviews-list" style="display: flex; flex-direction: column; gap: var(--space-4);">
+                    <!-- Reviews injected by JS -->
+                </div>
+            </div>
+
+            <!-- Floating Cart Bottom Bar (Sticky) -->
+            <div class="floating-cart-bar hidden" id="floating-cart-bar" style="position: fixed; bottom: 86px; left: 50%; transform: translateX(-50%); width: calc(100% - 32px); max-width: 600px; background: var(--color-primary-gradient); color: white; display: flex; justify-content: space-between; align-items: center; padding: var(--space-3) var(--space-5); border-radius: var(--radius-xl); box-shadow: var(--shadow-lg); z-index: var(--z-sticky); animation: slideInUp 0.3s ease-out;">
+                <div style="display: flex; align-items: center; gap: var(--space-3);">
+                    <i class="fa-solid fa-basket-shopping" style="font-size: 1.3rem;"></i>
+                    <div>
+                        <span id="floating-cart-count" style="font-weight: var(--font-weight-bold);">0 Items</span>
+                        <span style="opacity: 0.8; font-size: var(--text-xs); margin-left: var(--space-1);">|</span>
+                        <span id="floating-cart-total" style="font-weight: var(--font-weight-bold); margin-left: var(--space-1);">₹0.00</span>
+                    </div>
+                </div>
+                <a href="#cart" class="btn btn-secondary" style="background: white; color: var(--color-primary); border: none; padding: var(--space-2) var(--space-4); font-size: var(--text-sm); border-radius: var(--radius-md);">
+                    View Cart <i class="fa-solid fa-arrow-right" style="margin-left: 4px;"></i>
+                </a>
+            </div>
+        </section>
+
+        <!-- VIEW: Cart -->
+        <section id="view-cart" class="view hidden animate-fade-in">
+            <h2 style="font-family: var(--font-display); font-size: var(--text-2xl); font-weight: var(--font-weight-extrabold); margin-bottom: var(--space-6); color: var(--color-text-primary);">
+                Your Checkout Cart
+            </h2>
+
+            <div id="cart-container-main" style="display: grid; grid-template-columns: 1.5fr 1fr; gap: var(--space-6);">
+                <!-- Left side: Cart Items List -->
+                <div>
+                    <div class="card" style="padding: var(--space-5); border: 1px solid var(--color-border); background: var(--color-bg-secondary); margin-bottom: var(--space-5);">
+                        <h3 style="font-size: var(--text-base); font-weight: var(--font-weight-bold); margin-bottom: var(--space-4); display: flex; align-items: center; gap: 8px;">
+                            <i class="fa-solid fa-utensils" style="color: var(--color-primary);"></i>
+                            <span>Selected Items from: <strong id="cart-restaurant-name">Restaurant</strong></span>
+                        </h3>
+                        <div id="cart-items-list" style="display: flex; flex-direction: column; gap: var(--space-4);">
+                            <!-- Cart items injected by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Delivery Address Card -->
+                    <div class="card" style="padding: var(--space-5); border: 1px solid var(--color-border); background: var(--color-bg-secondary);">
+                        <h3 style="font-size: var(--text-base); font-weight: var(--font-weight-bold); margin-bottom: var(--space-4); display: flex; align-items: center; gap: 8px;">
+                            <i class="fa-solid fa-location-dot" style="color: var(--color-primary);"></i>
+                            <span>Delivery Address</span>
+                        </h3>
+                        
+                        <!-- Saved Addresses Dropdown Selection -->
+                        <div class="form-group" style="margin-bottom: var(--space-4);">
+                            <label class="form-label">Deliver To:</label>
+                            <div style="display: flex; gap: var(--space-3);">
+                                <select class="form-control" id="cart-address-select" style="flex: 1;">
+                                    <option value="">-- Choose an Address --</option>
+                                    <!-- Options injected by JS -->
+                                </select>
+                                <button class="btn btn-secondary" id="cart-add-address-btn" style="padding: 0 var(--space-4);"><i class="fa-solid fa-plus"></i></button>
+                            </div>
+                        </div>
+
+                        <!-- Special Instructions -->
+                        <div class="form-group">
+                            <label class="form-label" for="cart-instructions">Special Instructions (Optional)</label>
+                            <textarea class="form-control" id="cart-instructions" rows="2" placeholder="e.g. Please ring bell, leave at gate, make it spicy..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right side: Bill Details & Payment -->
+                <div>
+                    <!-- Promo Code Apply -->
+                    <div class="card" style="padding: var(--space-5); border: 1px solid var(--color-border); background: var(--color-bg-secondary); margin-bottom: var(--space-5);">
+                        <h3 style="font-size: var(--text-base); font-weight: var(--font-weight-bold); margin-bottom: var(--space-3);">Promo Coupon</h3>
+                        <div style="display: flex; gap: var(--space-2);">
+                            <input type="text" id="coupon-input" class="form-control" placeholder="ENTER CODE" style="text-transform: uppercase;">
+                            <button class="btn btn-secondary" id="apply-coupon-btn">Apply</button>
+                        </div>
+                        <div id="coupon-message" style="margin-top: 8px; font-size: var(--text-xs); font-weight: var(--font-weight-medium);"></div>
+                    </div>
+
+                    <!-- Payment Method Selection -->
+                    <div class="card" style="padding: var(--space-5); border: 1px solid var(--color-border); background: var(--color-bg-secondary); margin-bottom: var(--space-5);">
+                        <h3 style="font-size: var(--text-base); font-weight: var(--font-weight-bold); margin-bottom: var(--space-4);">Select Payment Mode</h3>
+                        <div style="display: flex; flex-direction: column; gap: var(--space-2);">
+                            <label class="form-control" style="display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3); background: var(--color-bg-elevated); cursor: pointer; border-radius: var(--radius-md);">
+                                <input type="radio" name="payment-method" value="cod" checked style="accent-color: var(--color-primary);">
+                                <div>
+                                    <div style="font-weight: var(--font-weight-semibold); font-size: var(--text-sm);">Cash on Delivery (COD)</div>
+                                    <div style="font-size: 10px; color: var(--color-text-secondary);">Pay by cash or UPI on delivery</div>
+                                </div>
+                            </label>
+                            <label class="form-control" style="display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3); background: var(--color-bg-elevated); cursor: pointer; border-radius: var(--radius-md);">
+                                <input type="radio" name="payment-method" value="card" style="accent-color: var(--color-primary);">
+                                <div>
+                                    <div style="font-weight: var(--font-weight-semibold); font-size: var(--text-sm);">Credit / Debit Card</div>
+                                    <div style="font-size: 10px; color: var(--color-text-secondary);">Secure online payment</div>
+                                </div>
+                            </label>
+                            <label class="form-control" style="display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3); background: var(--color-bg-elevated); cursor: pointer; border-radius: var(--radius-md);">
+                                <input type="radio" name="payment-method" value="upi" style="accent-color: var(--color-primary);">
+                                <div>
+                                    <div style="font-weight: var(--font-weight-semibold); font-size: var(--text-sm);">UPI Gateway (GPay/PhonePe)</div>
+                                    <div style="font-size: 10px; color: var(--color-text-secondary);">Instant payment using UPI ID</div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Receipt Summary Table -->
+                    <div class="card" style="padding: var(--space-5); border: 1px solid var(--color-border); background: var(--color-bg-secondary);">
+                        <h3 style="font-size: var(--text-base); font-weight: var(--font-weight-bold); margin-bottom: var(--space-4); border-bottom: 1px solid var(--color-border); padding-bottom: var(--space-2);">Order Total</h3>
+                        <table style="width: 100%; border-collapse: collapse; font-size: var(--text-sm);">
+                            <tr style="height: 35px;">
+                                <td style="color: var(--color-text-secondary);">Item Subtotal</td>
+                                <td style="text-align: right; font-weight: var(--font-weight-medium);" id="bill-subtotal">₹0.00</td>
+                            </tr>
+                            <tr style="height: 35px;">
+                                <td style="color: var(--color-text-secondary);">Delivery Fee</td>
+                                <td style="text-align: right; font-weight: var(--font-weight-medium);" id="bill-delivery">₹0.00</td>
+                            </tr>
+                            <tr style="height: 35px;">
+                                <td style="color: var(--color-text-secondary);">GST Tax (5%)</td>
+                                <td style="text-align: right; font-weight: var(--font-weight-medium);" id="bill-tax">₹0.00</td>
+                            </tr>
+                            <tr style="height: 35px;" id="bill-discount-row" class="hidden">
+                                <td style="color: var(--color-success);">Coupon Discount</td>
+                                <td style="text-align: right; font-weight: var(--font-weight-bold); color: var(--color-success);" id="bill-discount">-₹0.00</td>
+                            </tr>
+                            <tr style="height: 45px; border-top: 1px solid var(--color-border);">
+                                <td style="font-weight: var(--font-weight-bold); font-size: var(--text-base);">Grand Total</td>
+                                <td style="text-align: right; font-weight: var(--font-weight-extrabold); font-size: var(--text-lg); color: var(--color-primary);" id="bill-total">₹0.00</td>
+                            </tr>
+                        </table>
+
+                        <button class="btn btn-primary" id="place-order-btn" style="width: 100%; margin-top: var(--space-4); padding: var(--space-3) 0; font-size: var(--text-base);">
+                            Place Order & Pay <i class="fa-solid fa-circle-check" style="margin-left: 6px;"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Empty Cart State -->
+            <div id="cart-empty-state" class="hidden" style="text-align: center; padding: var(--space-8) 0; color: var(--color-text-secondary);">
+                <i class="fa-solid fa-basket-shopping" style="font-size: 4rem; color: var(--color-text-tertiary); margin-bottom: var(--space-4);"></i>
+                <h3>Your Cart is Empty</h3>
+                <p style="font-size: var(--text-sm); margin-top: var(--space-2); margin-bottom: var(--space-4);">Choose delicious items from restaurants nearby.</p>
+                <a href="#home" class="btn btn-primary">Browse Restaurants</a>
+            </div>
+        </section>
+
+        <!-- VIEW: Order Details / Live Tracking -->
+        <section id="view-tracking" class="view hidden animate-fade-in">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-6);">
+                <div>
+                    <h2 style="font-family: var(--font-display); font-size: var(--text-xl); font-weight: var(--font-weight-extrabold); color: var(--color-text-primary);" id="track-order-number">
+                        Order #QB-XXXX-XXXX
+                    </h2>
+                    <p style="color: var(--color-text-tertiary); font-size: var(--text-xs); margin-top: 2px;">Placed on: <span id="track-order-date">Date</span></p>
+                </div>
+                <div>
+                    <span class="badge" id="track-status-badge">Placed</span>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: var(--space-6);">
+                <!-- Left side: Live Stepper & Delivery details -->
+                <div>
+                    <!-- Visual Stepper Progress bar -->
+                    <div class="card" style="padding: var(--space-6); background: var(--color-bg-secondary); border: 1px solid var(--color-border); margin-bottom: var(--space-5);">
+                        <div class="stepper" id="tracking-stepper">
+                            <div class="step" id="step-placed">
+                                <div class="step-circle"><i class="fa-solid fa-receipt"></i></div>
+                                <div class="step-label">Placed</div>
+                            </div>
+                            <div class="step" id="step-confirmed">
+                                <div class="step-circle"><i class="fa-solid fa-check"></i></div>
+                                <div class="step-label">Confirmed</div>
+                            </div>
+                            <div class="step" id="step-preparing">
+                                <div class="step-circle"><i class="fa-solid fa-fire-burner"></i></div>
+                                <div class="step-label">Preparing</div>
+                            </div>
+                            <div class="step" id="step-ready">
+                                <div class="step-circle"><i class="fa-solid fa-box-archive"></i></div>
+                                <div class="step-label">Ready</div>
+                            </div>
+                            <div class="step" id="step-delivery">
+                                <div class="step-circle"><i class="fa-solid fa-motorcycle"></i></div>
+                                <div class="step-label">On the Way</div>
+                            </div>
+                            <div class="step" id="step-delivered">
+                                <div class="step-circle"><i class="fa-solid fa-house-chimney-check"></i></div>
+                                <div class="step-label">Delivered</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Map / Location Placeholder -->
+                    <div class="card" style="padding: 0; overflow: hidden; background: var(--color-bg-secondary); border: 1px solid var(--color-border); height: 350px; border-radius: var(--radius-lg); position: relative; margin-bottom: var(--space-5);">
+                        <div id="tracking-map" style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: #1a222d; flex-direction: column;">
+                            <i class="fa-solid fa-map-location-dot" style="font-size: 3rem; color: var(--color-text-tertiary); margin-bottom: var(--space-3);"></i>
+                            <h4 style="color: var(--color-text-primary);">Order Delivery Map</h4>
+                            <p style="font-size: var(--text-xs); color: var(--color-text-secondary); margin-top: 4px;">Delivery Partner GPS tracking active</p>
+                        </div>
+                    </div>
+
+                    <!-- Rider Info card -->
+                    <div class="card hidden" id="track-rider-card" style="padding: var(--space-4); background: var(--color-bg-secondary); border: 1px solid var(--color-border);">
+                        <div style="display: flex; align-items: center; justify-content: space-between;">
+                            <div style="display: flex; align-items: center; gap: var(--space-3);">
+                                <div style="background: var(--color-primary-gradient); color: white; width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">
+                                    <i class="fa-solid fa-user-ninja"></i>
+                                </div>
+                                <div>
+                                    <h4 style="font-size: var(--text-sm); font-weight: var(--font-weight-bold);" id="track-rider-name">John Delivery</h4>
+                                    <p style="font-size: 10px; color: var(--color-text-secondary);" id="track-rider-vehicle">Motorcycle (DL-3C-1234)</p>
+                                </div>
+                            </div>
+                            <a href="#" id="track-rider-call" class="btn btn-secondary" style="padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); font-size: var(--text-xs);">
+                                <i class="fa-solid fa-phone"></i> Call Rider
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right side: Bill detail summary -->
+                <div>
+                    <!-- Items Details -->
+                    <div class="card" style="padding: var(--space-5); border: 1px solid var(--color-border); background: var(--color-bg-secondary); margin-bottom: var(--space-5);">
+                        <h3 style="font-size: var(--text-base); font-weight: var(--font-weight-bold); border-bottom: 1px solid var(--color-border); padding-bottom: var(--space-2); margin-bottom: var(--space-3);">Order Summary</h3>
+                        <div id="track-order-items-list" style="display: flex; flex-direction: column; gap: var(--space-3); margin-bottom: var(--space-4);">
+                            <!-- Items injected by JS -->
+                        </div>
+                        <div style="font-size: var(--text-sm); border-top: 1px solid var(--color-border); padding-top: var(--space-3);">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: var(--space-1);">
+                                <span style="color: var(--color-text-secondary);">Subtotal</span>
+                                <span id="track-subtotal">₹0.00</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: var(--space-1);">
+                                <span style="color: var(--color-text-secondary);">Tax & Delivery</span>
+                                <span id="track-fees">₹0.00</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: var(--space-1); color: var(--color-success);" class="hidden" id="track-discount-row">
+                                <span>Discount</span>
+                                <span id="track-discount">-₹0.00</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; font-weight: var(--font-weight-bold); font-size: var(--text-base); margin-top: var(--space-2); padding-top: var(--space-2); border-top: 1px dashed var(--color-border);">
+                                <span>TotalPaid</span>
+                                <span id="track-total" style="color: var(--color-primary);">₹0.00</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cancel / Actions Card -->
+                    <div class="card" style="padding: var(--space-5); border: 1px solid var(--color-border); background: var(--color-bg-secondary);">
+                        <h4 style="font-size: var(--text-sm); font-weight: var(--font-weight-bold); margin-bottom: var(--space-2);">Need help?</h4>
+                        <p style="font-size: var(--text-xs); color: var(--color-text-secondary); margin-bottom: var(--space-4);">For order modifications, contact restaurant directly or create a support ticket in your profile view.</p>
+                        
+                        <button class="btn btn-danger hidden" id="cancel-order-btn" style="width: 100%; padding: var(--space-3) 0;">
+                            Cancel Order <i class="fa-solid fa-rectangle-xmark" style="margin-left: 4px;"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW: Orders List (Tabs: Active vs Past) -->
+        <section id="view-orders" class="view hidden animate-fade-in">
+            <h2 style="font-family: var(--font-display); font-size: var(--text-2xl); font-weight: var(--font-weight-extrabold); margin-bottom: var(--space-6); color: var(--color-text-primary);">
+                My Orders History
+            </h2>
+
+            <!-- Orders Tab Navigation -->
+            <div style="display: flex; gap: var(--space-3); border-bottom: 1px solid var(--color-border); padding-bottom: var(--space-2); margin-bottom: var(--space-5);">
+                <button class="tab-btn active" id="orders-active-tab" style="background: none; border: none; font-size: var(--text-sm); font-weight: var(--font-weight-semibold); padding: var(--space-2) var(--space-4); cursor: pointer; color: var(--color-primary); border-bottom: 2px solid var(--color-primary);">Active Orders</button>
+                <button class="tab-btn" id="orders-past-tab" style="background: none; border: none; font-size: var(--text-sm); font-weight: var(--font-weight-semibold); padding: var(--space-2) var(--space-4); cursor: pointer; color: var(--color-text-secondary);">Past History</button>
+            </div>
+
+            <!-- Orders List -->
+            <div id="orders-list-container" style="display: flex; flex-direction: column; gap: var(--space-4);">
+                <!-- Order cards injected by JS -->
+            </div>
+
+            <div id="orders-empty-state" class="hidden" style="text-align: center; padding: var(--space-8) 0; color: var(--color-text-secondary);">
+                <i class="fa-solid fa-receipt" style="font-size: 3rem; color: var(--color-text-tertiary); margin-bottom: var(--space-4);"></i>
+                <h4>No Orders Found</h4>
+                <p style="font-size: var(--text-xs); margin-top: var(--space-1);">You have not placed any orders under this category.</p>
+            </div>
+        </section>
+
+        <!-- VIEW: Profile & Saved Addresses -->
+        <section id="view-profile" class="view hidden animate-fade-in">
+            <h2 style="font-family: var(--font-display); font-size: var(--text-2xl); font-weight: var(--font-weight-extrabold); margin-bottom: var(--space-6); color: var(--color-text-primary);">
+                Account Settings
+            </h2>
+
+            <!-- Profile Tabs -->
+            <div style="display: flex; gap: var(--space-2); margin-bottom: var(--space-6); border-bottom: 1px solid var(--color-border); padding-bottom: var(--space-2);">
+                <button class="profile-tab active" data-tab="profile" style="padding: var(--space-2) var(--space-4); background: none; border: none; border-bottom: 2px solid var(--color-primary); font-weight: var(--font-weight-semibold); color: var(--color-primary); cursor: pointer;">Profile</button>
+                <button class="profile-tab" data-tab="subscription" style="padding: var(--space-2) var(--space-4); background: none; border: none; border-bottom: 2px solid transparent; font-weight: var(--font-weight-medium); color: var(--color-text-secondary); cursor: pointer;">Premium</button>
+                <button class="profile-tab" data-tab="reviews" style="padding: var(--space-2) var(--space-4); background: none; border: none; border-bottom: 2px solid transparent; font-weight: var(--font-weight-medium); color: var(--color-text-secondary); cursor: pointer;">My Reviews</button>
+                <button class="profile-tab" data-tab="settings" style="padding: var(--space-2) var(--space-4); background: none; border: none; border-bottom: 2px solid transparent; font-weight: var(--font-weight-medium); color: var(--color-text-secondary); cursor: pointer;">Settings</button>
+            </div>
+
+            <!-- Profile Tab Content -->
+            <div id="tab-profile" class="tab-content">
+                <div style="display: grid; grid-template-columns: 1fr 1.2fr; gap: var(--space-6);">
+                    <!-- Left Column: Personal details & Password -->
+                    <div style="display: flex; flex-direction: column; gap: var(--space-5);">
+                        <!-- Profile Card -->
+                        <div class="card" style="padding: var(--space-5); border: 1px solid var(--color-border); background: var(--color-bg-secondary);">
+                            <h3 style="font-size: var(--text-base); font-weight: var(--font-weight-bold); margin-bottom: var(--space-4);">Profile Info</h3>
+                            <form id="profile-form">
+                                <div class="form-group" style="margin-bottom: var(--space-3);">
+                                    <label class="form-label" for="profile-name">Full Name</label>
+                                    <input type="text" id="profile-name" class="form-control" required>
+                                </div>
+                                <div class="form-group" style="margin-bottom: var(--space-3);">
+                                    <label class="form-label" for="profile-email">Email Address</label>
+                                    <input type="email" id="profile-email" class="form-control" required>
+                                </div>
+                                <div class="form-group" style="margin-bottom: var(--space-4);">
+                                    <label class="form-label" for="profile-phone">Phone Number</label>
+                                    <input type="tel" id="profile-phone" class="form-control">
+                                </div>
+                                <button type="submit" class="btn btn-primary" style="width: 100%;">Save Changes</button>
+                            </form>
+                        </div>
+
+                        <!-- Change Password Card -->
+                        <div class="card" style="padding: var(--space-5); border: 1px solid var(--color-border); background: var(--color-bg-secondary);">
+                            <h3 style="font-size: var(--text-base); font-weight: var(--font-weight-bold); margin-bottom: var(--space-4);">Update Password</h3>
+                            <form id="password-form">
+                                <div class="form-group" style="margin-bottom: var(--space-3);">
+                                    <label class="form-label" for="pass-old">Current Password</label>
+                                    <input type="password" id="pass-old" class="form-control" required>
+                                </div>
+                                <div class="form-group" style="margin-bottom: var(--space-4);">
+                                    <label class="form-label" for="pass-new">New Password</label>
+                                    <input type="password" id="pass-new" class="form-control" required>
+                                </div>
+                                <button type="submit" class="btn btn-secondary" style="width: 100%;">Change Password</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Addresses list & Support Tickets -->
+                    <div style="display: flex; flex-direction: column; gap: var(--space-5);">
+                        <!-- Addresses list -->
+                        <div class="card" style="padding: var(--space-5); border: 1px solid var(--color-border); background: var(--color-bg-secondary);">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-4);">
+                                <h3 style="font-size: var(--text-base); font-weight: var(--font-weight-bold); margin: 0;">Saved Addresses</h3>
+                                <button class="btn btn-secondary" id="add-address-btn" style="padding: var(--space-1) var(--space-3); font-size: var(--text-xs);"><i class="fa-solid fa-plus" style="margin-right: 4px;"></i> Add New</button>
+                            </div>
+                            <div id="addresses-list" style="display: flex; flex-direction: column; gap: var(--space-3);">
+                                <!-- Addresses injected by JS -->
+                            </div>
+                        </div>
+
+                        <!-- Support Tickets -->
+                        <div class="card" style="padding: var(--space-5); border: 1px solid var(--color-border); background: var(--color-bg-secondary);">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-4);">
+                                <h3 style="font-size: var(--text-base); font-weight: var(--font-weight-bold); margin: 0;">Help & Support Tickets</h3>
+                                <button class="btn btn-secondary" id="create-ticket-btn" style="padding: var(--space-1) var(--space-3); font-size: var(--text-xs);"><i class="fa-solid fa-circle-question" style="margin-right: 4px;"></i> Open Ticket</button>
+                            </div>
+                            <div id="support-tickets-list" style="display: flex; flex-direction: column; gap: var(--space-3);">
+                                <!-- Injected by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reviews Tab Content -->
+            <div id="tab-reviews" class="tab-content hidden">
+                <div class="card" style="padding: var(--space-5); border: 1px solid var(--color-border); background: var(--color-bg-secondary);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-4);">
+                        <h3 style="font-size: var(--text-base); font-weight: var(--font-weight-bold); margin: 0;">My Reviews</h3>
+                        <div style="display: flex; align-items: center; gap: var(--space-2);">
+                            <span style="font-size: var(--text-sm); color: var(--color-text-secondary);">Average Rating:</span>
+                            <span id="profile-average-rating" style="background: var(--color-primary); color: white; padding: 4px 10px; border-radius: 6px; font-size: 14px; font-weight: 600;">0.0</span>
+                        </div>
+                    </div>
+                    <div id="user-reviews-list" style="display: flex; flex-direction: column; gap: var(--space-4);">
+                        <!-- Reviews injected by JS -->
+                    </div>
+                    <div id="reviews-empty-state" class="hidden" style="text-align: center; padding: var(--space-6) 0; color: var(--color-text-secondary);">
+                        <i class="fa-regular fa-star" style="font-size: 2rem; color: var(--color-text-tertiary); margin-bottom: var(--space-3);"></i>
+                        <p style="font-size: var(--text-sm);">No reviews yet. Start rating restaurants!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Subscription Tab Content -->
+            <div id="tab-subscription" class="tab-content hidden">
+                <!-- Current Subscription Status -->
+                <div class="card" style="padding: var(--space-5); border: 1px solid var(--color-border); background: var(--color-bg-secondary); margin-bottom: var(--space-5);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-4);">
+                        <h3 style="font-size: var(--text-base); font-weight: var(--font-weight-bold); margin: 0;">Current Subscription</h3>
+                        <span class="badge badge-success hidden" id="active-subscription-badge" style="font-size: 11px;">Active</span>
+                    </div>
+                    <div id="current-subscription-info">
+                        <div style="text-align: center; padding: var(--space-4) 0; color: var(--color-text-secondary);">
+                            <i class="fa-solid fa-crown" style="font-size: 2rem; color: var(--color-text-tertiary); margin-bottom: var(--space-3);"></i>
+                            <p style="font-size: var(--text-sm);">No active subscription</p>
+                            <button class="btn btn-primary" id="view-plans-btn" style="margin-top: var(--space-3);">View Plans</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Subscription Plans -->
+                <div id="subscription-plans-container" class="hidden">
+                    <h3 style="font-size: var(--text-base); font-weight: var(--font-weight-bold); margin-bottom: var(--space-4);">Choose Your Plan</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4);" id="plans-grid">
+                        <!-- Plans injected by JS -->
+                    </div>
+                </div>
+
+                <!-- Active Subscription Details -->
+                <div id="active-subscription-details" class="hidden">
+                    <div class="card" style="padding: var(--space-5); border: 1px solid var(--color-border); background: var(--color-bg-secondary); margin-bottom: var(--space-5);">
+                        <div style="display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-4);">
+                            <i class="fa-solid fa-crown" style="font-size: 2rem; color: var(--color-primary);"></i>
+                            <div>
+                                <h4 id="active-plan-name" style="font-size: var(--text-lg); font-weight: var(--font-weight-bold); margin: 0;">BiteBox Premium</h4>
+                                <p id="active-plan-type" style="font-size: var(--text-sm); color: var(--color-textSecondary); margin: 0;">Monthly Plan</p>
+                            </div>
+                        </div>
+                        <div style="margin-bottom: var(--space-4);">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: var(--space-2);">
+                                <span style="font-size: var(--text-sm); color: var(--color-text-secondary);">Start Date</span>
+                                <span id="active-start-date" style="font-size: var(--text-sm); font-weight: var(--font-weight-medium);">-</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: var(--space-2);">
+                                <span style="font-size: var(--text-sm); color: var(--color-text-secondary);">End Date</span>
+                                <span id="active-end-date" style="font-size: var(--text-sm); font-weight: var(--font-weight-medium);">-</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between;">
+                                <span style="font-size: var(--text-sm); color: var(--color-text-secondary);">Amount Paid</span>
+                                <span id="active-amount" style="font-size: var(--text-sm); font-weight: var(--font-weight-medium); color: var(--color-primary);">-</span>
+                            </div>
+                        </div>
+                        <div style="border-top: 1px solid var(--color-border); padding-top: var(--space-4);">
+                            <h5 style="font-size: var(--text-sm); font-weight: var(--font-weight-bold); margin-bottom: var(--space-2);">Benefits</h5>
+                            <ul id="active-benefits-list" style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--space-2);">
+                                <!-- Benefits injected by JS -->
+                            </ul>
+                        </div>
+                        <button class="btn btn-danger" id="cancel-subscription-btn" style="width: 100%; margin-top: var(--space-4);">Cancel Subscription</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Tab Content -->
+            <div id="tab-settings" class="tab-content hidden">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6);">
+                    <!-- Notification Settings -->
+                    <div class="card" style="padding: var(--space-5); border: 1px solid var(--color-border); background: var(--color-bg-secondary);">
+                        <h3 style="font-size: var(--text-base); font-weight: var(--font-weight-bold); margin-bottom: var(--space-4);">Notification Preferences</h3>
+                        <div style="display: flex; flex-direction: column; gap: var(--space-3);">
+                            <label style="display: flex; align-items: center; justify-content: space-between; padding: var(--space-2) 0; border-bottom: 1px solid var(--color-border);">
+                                <span style="font-size: var(--text-sm);">Order Updates</span>
+                                <input type="checkbox" id="notif-orders" checked style="width: 18px; height: 18px;">
+                            </label>
+                            <label style="display: flex; align-items: center; justify-content: space-between; padding: var(--space-2) 0; border-bottom: 1px solid var(--color-border);">
+                                <span style="font-size: var(--text-sm);">Promotional Offers</span>
+                                <input type="checkbox" id="notif-promos" checked style="width: 18px; height: 18px;">
+                            </label>
+                            <label style="display: flex; align-items: center; justify-content: space-between; padding: var(--space-2) 0; border-bottom: 1px solid var(--color-border);">
+                                <span style="font-size: var(--text-sm);">Restaurant Recommendations</span>
+                                <input type="checkbox" id="notif-recommendations" checked style="width: 18px; height: 18px;">
+                            </label>
+                            <label style="display: flex; align-items: center; justify-content: space-between; padding: var(--space-2) 0;">
+                                <span style="font-size: var(--text-sm);">Email Newsletter</span>
+                                <input type="checkbox" id="notif-newsletter" style="width: 18px; height: 18px;">
+                            </label>
+                        </div>
+                        <button class="btn btn-primary" id="save-notif-settings" style="width: 100%; margin-top: var(--space-4);">Save Preferences</button>
+                    </div>
+
+                    <!-- App Settings -->
+                    <div class="card" style="padding: var(--space-5); border: 1px solid var(--color-border); background: var(--color-bg-secondary);">
+                        <h3 style="font-size: var(--text-base); font-weight: var(--font-weight-bold); margin-bottom: var(--space-4);">App Preferences</h3>
+                        <div style="display: flex; flex-direction: column; gap: var(--space-3);">
+                            <div class="form-group">
+                                <label class="form-label" for="setting-language">Language</label>
+                                <select id="setting-language" class="form-control">
+                                    <option value="en">English</option>
+                                    <option value="hi">Hindi</option>
+                                    <option value="ta">Tamil</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="setting-currency">Currency</label>
+                                <select id="setting-currency" class="form-control">
+                                    <option value="INR">Indian Rupee (₹)</option>
+                                    <option value="USD">US Dollar ($)</option>
+                                    <option value="EUR">Euro (€)</option>
+                                </select>
+                            </div>
+                            <label style="display: flex; align-items: center; justify-content: space-between; padding: var(--space-2) 0; margin-top: var(--space-2);">
+                                <span style="font-size: var(--text-sm);">Dark Mode</span>
+                                <input type="checkbox" id="setting-darkmode" style="width: 18px; height: 18px;">
+                            </label>
+                        </div>
+                        <button class="btn btn-primary" id="save-app-settings" style="width: 100%; margin-top: var(--space-4);">Save Settings</button>
+                    </div>
+                </div>
+
+                <!-- Account Actions -->
+                <div class="card" style="padding: var(--space-5); border: 1px solid var(--color-border); background: var(--color-bg-secondary); margin-top: var(--space-6);">
+                    <h3 style="font-size: var(--text-base); font-weight: var(--font-weight-bold); margin-bottom: var(--space-4);">Account Actions</h3>
+                    <div style="display: flex; gap: var(--space-3);">
+                        <button class="btn btn-secondary" id="download-data-btn" style="flex: 1;"><i class="fa-solid fa-download" style="margin-right: 6px;"></i> Download My Data</button>
+                        <button class="btn btn-danger" id="delete-account-btn" style="flex: 1;"><i class="fa-solid fa-trash" style="margin-right: 6px;"></i> Delete Account</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW: Favorites List -->
+        <section id="view-favorites" class="view hidden animate-fade-in">
+            <h2 style="font-family: var(--font-display); font-size: var(--text-2xl); font-weight: var(--font-weight-extrabold); margin-bottom: var(--space-6); color: var(--color-text-primary);">
+                Your Favorite Restaurants
+            </h2>
+
+            <div class="restaurant-grid" id="favorites-grid">
+                <!-- Favorites injected by JS -->
+            </div>
+
+            <div id="favorites-empty-state" class="hidden" style="text-align: center; padding: var(--space-8) 0; color: var(--color-text-secondary);">
+                <i class="fa-regular fa-heart" style="font-size: 3rem; color: var(--color-text-tertiary); margin-bottom: var(--space-4);"></i>
+                <h4>No Favorites Added Yet</h4>
+                <p style="font-size: var(--text-xs); margin-top: 4px;">Tap the heart icon on restaurant cards to add them here.</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- ============================================================ -->
+    <!-- MODALS -->
+    <!-- ============================================================ -->
+
+    <!-- Modal: Add/Edit Address -->
+    <div class="modal-overlay" id="address-modal" style="z-index: var(--z-modal);">
+        <div class="modal" style="max-width: 480px; width: 100%;">
+            <div class="modal-header">
+                <h3 id="address-modal-title">Add Saved Address</h3>
+                <button class="modal-close" id="address-modal-close"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="address-form">
+                <input type="hidden" id="address-id">
+                <div class="modal-body" style="display: flex; flex-direction: column; gap: var(--space-3);">
+                    <button type="button" class="btn btn-secondary" id="use-current-location-btn" style="display: flex; align-items: center; justify-content: center; gap: var(--space-2); padding: var(--space-3);">
+                        <i class="fa-solid fa-location-crosshairs"></i>
+                        <span>Use Current Location</span>
+                    </button>
+                    <div class="form-group">
+                        <label class="form-label" for="address-label">Address Tag / Label</label>
+                        <input type="text" id="address-label" class="form-control" required placeholder="e.g. Home, Office, Gym">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="address-line">Address Line</label>
+                        <input type="text" id="address-line" class="form-control" required placeholder="e.g. Flat 402, Block A, Green Towers">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="address-city">City</label>
+                        <input type="text" id="address-city" class="form-control" required placeholder="e.g. New Delhi">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="address-zip">ZIP / Postal Code</label>
+                        <input type="text" id="address-zip" class="form-control" required placeholder="e.g. 110001">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="address-modal-cancel">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Address</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Rate/Review Order -->
+    <div class="modal-overlay hidden" id="rate-modal" style="z-index: var(--z-modal);">
+        <div class="modal" style="max-width: 480px; width: 100%;">
+            <div class="modal-header">
+                <h3>Rate your Delivery</h3>
+                <button class="modal-close" id="rate-modal-close"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="rate-form">
+                <input type="hidden" id="rate-order-id">
+                <input type="hidden" id="rate-restaurant-id">
+                <div class="modal-body" style="display: flex; flex-direction: column; gap: var(--space-4); text-align: center;">
+                    <div>
+                        <p style="font-weight: var(--font-weight-semibold); margin-bottom: var(--space-2);">Rate the Food Quality</p>
+                        <div class="star-rating" id="food-rating-stars">
+                            <input type="radio" id="food-star5" name="food_rating" value="5"><label for="food-star5"><i class="fa-solid fa-star"></i></label>
+                            <input type="radio" id="food-star4" name="food_rating" value="4"><label for="food-star4"><i class="fa-solid fa-star"></i></label>
+                            <input type="radio" id="food-star3" name="food_rating" value="3"><label for="food-star3"><i class="fa-solid fa-star"></i></label>
+                            <input type="radio" id="food-star2" name="food_rating" value="2"><label for="food-star2"><i class="fa-solid fa-star"></i></label>
+                            <input type="radio" id="food-star1" name="food_rating" value="1"><label for="food-star1"><i class="fa-solid fa-star"></i></label>
+                        </div>
+                    </div>
+                    <div>
+                        <p style="font-weight: var(--font-weight-semibold); margin-bottom: var(--space-2);">Rate the Delivery Rider</p>
+                        <div class="star-rating" id="delivery-rating-stars">
+                            <input type="radio" id="del-star5" name="delivery_rating" value="5"><label for="del-star5"><i class="fa-solid fa-star"></i></label>
+                            <input type="radio" id="del-star4" name="delivery_rating" value="4"><label for="del-star4"><i class="fa-solid fa-star"></i></label>
+                            <input type="radio" id="del-star3" name="delivery_rating" value="3"><label for="del-star3"><i class="fa-solid fa-star"></i></label>
+                            <input type="radio" id="del-star2" name="delivery_rating" value="2"><label for="del-star2"><i class="fa-solid fa-star"></i></label>
+                            <input type="radio" id="del-star1" name="delivery_rating" value="1"><label for="del-star1"><i class="fa-solid fa-star"></i></label>
+                        </div>
+                    </div>
+                    <div class="form-group" style="text-align: left;">
+                        <label class="form-label" for="rate-comment">Write a review (Optional)</label>
+                        <textarea class="form-control" id="rate-comment" rows="3" placeholder="Tell us about the taste, packaging, delivery speed..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="rate-modal-cancel">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Submit Review</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Open Support Ticket -->
+    <div class="modal-overlay hidden" id="ticket-modal" style="z-index: var(--z-modal);">
+        <div class="modal" style="max-width: 480px; width: 100%;">
+            <div class="modal-header">
+                <h3>Open Support Ticket</h3>
+                <button class="modal-close" id="ticket-modal-close"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="ticket-form">
+                <div class="modal-body" style="display: flex; flex-direction: column; gap: var(--space-3);">
+                    <div class="form-group">
+                        <label class="form-label" for="ticket-order-id">Related Order (Optional)</label>
+                        <select class="form-control" id="ticket-order-id">
+                            <option value="">-- No Order Selected --</option>
+                            <!-- Injected by JS -->
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="ticket-subject">Subject</label>
+                        <input type="text" id="ticket-subject" class="form-control" required placeholder="e.g. Missing items in delivery, Refund query">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="ticket-message">Describe your issue</label>
+                        <textarea class="form-control" id="ticket-message" rows="4" required placeholder="Provide order details, delivery issues..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="ticket-modal-cancel">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Submit Ticket</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Subscription Payment -->
+    <div class="modal-overlay" id="subscription-payment-modal" style="z-index: var(--z-modal);">
+        <div class="modal" style="max-width: 480px; width: 100%;">
+            <div class="modal-header">
+                <h3>Complete Payment</h3>
+                <button class="modal-close" id="subscription-payment-modal-close"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="subscription-payment-form">
+                <input type="hidden" id="subscription-plan-type">
+                <input type="hidden" id="subscription-plan-name">
+                <input type="hidden" id="subscription-plan-price">
+                <div class="modal-body" style="display: flex; flex-direction: column; gap: var(--space-4);">
+                    <!-- Plan Summary -->
+                    <div style="background: var(--color-bg-elevated); padding: var(--space-4); border-radius: var(--radius-md); border: 1px solid var(--color-border);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-2);">
+                            <span style="font-size: var(--text-sm); color: var(--color-text-secondary);">Plan</span>
+                            <span id="payment-plan-name" style="font-weight: var(--font-weight-bold); font-size: var(--text-base);">BiteBox Monthly</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-size: var(--text-sm); color: var(--color-text-secondary);">Amount</span>
+                            <span id="payment-plan-price" style="font-weight: var(--font-weight-extrabold); font-size: var(--text-lg); color: var(--color-primary);">₹199.00</span>
+                        </div>
+                    </div>
+
+                    <!-- Payment Method -->
+                    <div class="form-group">
+                        <label class="form-label">Payment Method</label>
+                        <div style="display: flex; flex-direction: column; gap: var(--space-2);">
+                            <label style="display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-md); cursor: pointer;">
+                                <input type="radio" name="payment_method" value="card" checked style="accent-color: var(--color-primary);">
+                                <i class="fa-regular fa-credit-card" style="color: var(--color-primary);"></i>
+                                <span style="font-size: var(--text-sm);">Credit/Debit Card</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-md); cursor: pointer;">
+                                <input type="radio" name="payment_method" value="upi" style="accent-color: var(--color-primary);">
+                                <i class="fa-solid fa-mobile-screen" style="color: var(--color-primary);"></i>
+                                <span style="font-size: var(--text-sm);">UPI</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-md); cursor: pointer;">
+                                <input type="radio" name="payment_method" value="netbanking" style="accent-color: var(--color-primary);">
+                                <i class="fa-solid fa-building-columns" style="color: var(--color-primary);"></i>
+                                <span style="font-size: var(--text-sm);">Net Banking</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Card Details (Simulated) -->
+                    <div id="card-details-section" style="display: flex; flex-direction: column; gap: var(--space-3);">
+                        <div class="form-group">
+                            <label class="form-label">Card Number</label>
+                            <input type="text" class="form-control" placeholder="1234 5678 9012 3456" maxlength="19">
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3);">
+                            <div class="form-group">
+                                <label class="form-label">Expiry</label>
+                                <input type="text" class="form-control" placeholder="MM/YY" maxlength="5">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">CVV</label>
+                                <input type="text" class="form-control" placeholder="123" maxlength="3">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="subscription-payment-modal-cancel">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="subscription-payment-submit-btn">Pay Now</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Subscription Success -->
+    <div class="modal-overlay" id="subscription-success-modal" style="z-index: var(--z-modal);">
+        <div class="modal" style="max-width: 400px; width: 100%; text-align: center;">
+            <div class="modal-header" style="justify-content: center; border-bottom: none;">
+                <button class="modal-close" id="subscription-success-modal-close" style="position: absolute; right: var(--space-4);"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body" style="display: flex; flex-direction: column; align-items: center; gap: var(--space-4);">
+                <div style="width: 80px; height: 80px; border-radius: 50%; background: var(--color-success); display: flex; align-items: center; justify-content: center;">
+                    <i class="fa-solid fa-check" style="font-size: 2.5rem; color: white;"></i>
+                </div>
+                <h3 style="font-size: var(--text-xl); font-weight: var(--font-weight-bold); margin: 0;">Congratulations!</h3>
+                <p style="color: var(--color-text-secondary); font-size: var(--text-sm); margin: 0;">You are now a Premium Member</p>
+                <div style="background: var(--color-bg-elevated); padding: var(--space-4); border-radius: var(--radius-md); border: 1px solid var(--color-border); width: 100%;">
+                    <div style="display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-2);">
+                        <i class="fa-solid fa-crown" style="color: var(--color-primary); font-size: 1.5rem;"></i>
+                        <span id="success-plan-name" style="font-weight: var(--font-weight-bold);">BiteBox Monthly</span>
+                    </div>
+                    <p style="font-size: var(--text-xs); color: var(--color-text-secondary); margin: 0;">Your premium benefits are now active</p>
+                </div>
+            </div>
+            <div class="modal-footer" style="justify-content: center; border-top: none;">
+                <button type="button" class="btn btn-primary" id="subscription-success-modal-ok" style="width: 100%;">Start Enjoying Benefits</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Core Scripts -->
+    <script src="../js/api.js"></script>
+    <script src="../js/notifications.js"></script>
+    <script src="../js/utils.js"></script>
+    <script src="../js/customer.js?v=2"></script>
+</body>
+</html>

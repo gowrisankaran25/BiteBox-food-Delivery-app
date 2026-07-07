@@ -1,0 +1,343 @@
+/* ============================================================
+   BiteBox — Animated 3D Auth Portals
+   Shared layout + per-role 3D scenes for login/register pages
+   ============================================================ */
+
+/* ── Page shell ── */
+.auth-page {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: var(--space-4);
+    overflow-y: auto;
+    position: relative;
+    background:
+        radial-gradient(1200px 600px at 80% -10%, var(--portal-glow), transparent 60%),
+        radial-gradient(900px 500px at -10% 110%, var(--portal-glow), transparent 55%),
+        var(--color-bg-primary);
+}
+
+/* Per-portal theme tokens (default = customer/orange) */
+.auth-page {
+    --portal-accent: #FF6B35;
+    --portal-accent-light: #FF8C5A;
+    --portal-accent-dark: #E55A25;
+    --portal-glow: rgba(255, 107, 53, 0.16);
+    --portal-ring: rgba(255, 107, 53, 0.35);
+}
+.portal-customer {
+    --portal-accent: #FF6B35;
+    --portal-accent-light: #FFB07A;
+    --portal-accent-dark: #E55A25;
+    --portal-glow: rgba(255, 107, 53, 0.18);
+    --portal-ring: rgba(255, 140, 90, 0.40);
+}
+.portal-restaurant {
+    --portal-accent: #2EA043;
+    --portal-accent-light: #57D873;
+    --portal-accent-dark: #1F7A31;
+    --portal-glow: rgba(46, 160, 67, 0.18);
+    --portal-ring: rgba(87, 216, 115, 0.40);
+}
+.portal-rider {
+    --portal-accent: #2BD4D4;
+    --portal-accent-light: #79F0F0;
+    --portal-accent-dark: #149FB6;
+    --portal-glow: rgba(43, 212, 212, 0.16);
+    --portal-ring: rgba(121, 240, 240, 0.40);
+}
+.portal-admin {
+    --portal-accent: #A371F7;
+    --portal-accent-light: #C7A6FF;
+    --portal-accent-dark: #7C4DD1;
+    --portal-glow: rgba(163, 113, 247, 0.18);
+    --portal-ring: rgba(199, 166, 255, 0.42);
+}
+
+/* ── 3D scene container ── */
+.scene-3d {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    z-index: 1;
+    pointer-events: none;
+    perspective: 1100px;
+}
+
+/* Generic floating wrapper to position + bob shapes */
+.float {
+    position: absolute;
+    transform-style: preserve-3d;
+    animation: floatBob 12s ease-in-out infinite alternate;
+}
+.float.slow  { animation-duration: 20s; }
+.float.fast  { animation-duration: 8s; }
+
+@keyframes floatBob {
+    0%   { transform: translate3d(0, 0, 0); }
+    100% { transform: translate3d(0, -28px, 40px); }
+}
+
+/* ── 3D Cube ── (set --cs for size) */
+.cube {
+    position: relative;
+    width: var(--cs, 120px);
+    height: var(--cs, 120px);
+    transform-style: preserve-3d;
+    animation: spinCube 18s linear infinite;
+}
+.cube > span {
+    position: absolute;
+    width: var(--cs, 120px);
+    height: var(--cs, 120px);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: linear-gradient(135deg, var(--portal-accent), var(--portal-accent-dark));
+    box-shadow: inset 0 0 30px var(--portal-glow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.4rem;
+    backface-visibility: visible;
+}
+.cube > span:nth-child(1) { transform: translateZ(calc(var(--cs, 120px) / 2)); }
+.cube > span:nth-child(2) { transform: rotateY(180deg) translateZ(calc(var(--cs, 120px) / 2)); }
+.cube > span:nth-child(3) { transform: rotateY(90deg)  translateZ(calc(var(--cs, 120px) / 2)); }
+.cube > span:nth-child(4) { transform: rotateY(-90deg) translateZ(calc(var(--cs, 120px) / 2)); }
+.cube > span:nth-child(5) { transform: rotateX(90deg)  translateZ(calc(var(--cs, 120px) / 2)); }
+.cube > span:nth-child(6) { transform: rotateX(-90deg) translateZ(calc(var(--cs, 120px) / 2)); }
+@keyframes spinCube {
+    from { transform: rotateX(0) rotateY(0) rotateZ(0); }
+    to   { transform: rotateX(360deg) rotateY(360deg); }
+}
+
+/* ── 3D Sphere ── */
+.sphere {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 28%, var(--portal-accent-light), var(--portal-accent-dark) 72%, #05070b);
+    box-shadow:
+        inset -12px -12px 36px rgba(0, 0, 0, 0.55),
+        0 24px 48px rgba(0, 0, 0, 0.45),
+        0 0 34px var(--portal-glow);
+    animation: spinSphere 26s linear infinite;
+}
+@keyframes spinSphere {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+}
+
+/* ── 3D Torus / ring (CSS approximation) ── */
+.ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 18px solid var(--portal-accent);
+    box-shadow:
+        0 18px 40px rgba(0, 0, 0, 0.5),
+        inset 0 8px 16px rgba(255, 255, 255, 0.28),
+        0 0 30px var(--portal-glow);
+    transform-style: preserve-3d;
+    animation: spinRing 16s linear infinite;
+}
+@keyframes spinRing {
+    from { transform: rotateX(68deg) rotateZ(0deg); }
+    to   { transform: rotateX(68deg) rotateZ(360deg); }
+}
+
+/* ── 3D Pyramid (4 triangular faces) ── */
+.pyramid {
+    position: relative;
+    transform-style: preserve-3d;
+    animation: spinPyramid 14s linear infinite;
+}
+.pyramid > span {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 0;
+    height: 0;
+    border-left: 55px solid transparent;
+    border-right: 55px solid transparent;
+    border-bottom: 110px solid var(--portal-accent);
+    transform-origin: bottom center;
+    opacity: 0.9;
+    filter: drop-shadow(0 0 18px var(--portal-glow));
+}
+.pyramid > span:nth-child(1) { transform: translateX(-55px) rotateY(0deg)   rotateX(30deg); }
+.pyramid > span:nth-child(2) { transform: translateX(-55px) rotateY(90deg)  rotateX(30deg); border-bottom-color: var(--portal-accent-dark); }
+.pyramid > span:nth-child(3) { transform: translateX(-55px) rotateY(180deg) rotateX(30deg); }
+.pyramid > span:nth-child(4) { transform: translateX(-55px) rotateY(270deg) rotateX(30deg); border-bottom-color: var(--portal-accent-dark); }
+@keyframes spinPyramid {
+    from { transform: rotateY(0deg); }
+    to   { transform: rotateY(360deg); }
+}
+
+/* ── Perspective floor grid (used by Rider "road") ── */
+.grid-floor {
+    position: absolute;
+    left: 50%;
+    bottom: -10%;
+    width: 200%;
+    height: 130%;
+    transform: translateX(-50%) rotateX(76deg);
+    transform-origin: bottom center;
+    background-image:
+        linear-gradient(var(--portal-ring) 1px, transparent 1px),
+        linear-gradient(90deg, var(--portal-ring) 1px, transparent 1px);
+    background-size: 80px 80px;
+    opacity: 0.5;
+    mask-image: linear-gradient(to top, #000 10%, transparent 80%);
+    -webkit-mask-image: linear-gradient(to top, #000 10%, transparent 80%);
+    animation: gridScroll 2.6s linear infinite;
+}
+@keyframes gridScroll {
+    from { background-position: 0 0; }
+    to   { background-position: 0 80px; }
+}
+
+/* Speed streaks for Rider */
+.streak {
+    position: absolute;
+    width: 3px;
+    height: 130px;
+    border-radius: var(--radius-full);
+    background: linear-gradient(to bottom, transparent, var(--portal-accent-light), transparent);
+    opacity: 0.55;
+    animation: streakFall 1.8s linear infinite;
+}
+@keyframes streakFall {
+    0%   { transform: translateY(-160px); opacity: 0; }
+    20%  { opacity: 0.7; }
+    100% { transform: translateY(110vh); opacity: 0; }
+}
+
+/* Security grid plane for Admin */
+.shield-grid {
+    position: absolute;
+    inset: -20%;
+    background-image:
+        linear-gradient(var(--portal-ring) 1px, transparent 1px),
+        linear-gradient(90deg, var(--portal-ring) 1px, transparent 1px);
+    background-size: 46px 46px;
+    transform: perspective(700px) rotateX(58deg) translateY(-12%);
+    opacity: 0.30;
+    animation: gridPulse 6s ease-in-out infinite alternate;
+}
+@keyframes gridPulse {
+    from { opacity: 0.16; }
+    to   { opacity: 0.42; }
+}
+
+/* ── Auth card overrides for portals ── */
+.auth-shell {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    max-width: 430px;
+}
+.auth-card.portal-card {
+    width: 100%;
+    background: var(--color-bg-glass);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-2xl);
+    padding: var(--space-7);
+    box-shadow: var(--shadow-xl), 0 0 0 1px var(--portal-ring), 0 0 60px var(--portal-glow);
+}
+
+.portal-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 60px;
+    height: 60px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, var(--portal-accent), var(--portal-accent-dark));
+    color: #fff;
+    font-size: 1.6rem;
+    margin-bottom: var(--space-3);
+    box-shadow: 0 10px 26px var(--portal-glow), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    animation: badgeFloat 4s ease-in-out infinite alternate;
+}
+@keyframes badgeFloat {
+    from { transform: translateY(0) rotate(-3deg); }
+    to   { transform: translateY(-6px) rotate(3deg); }
+}
+
+.btn-portal {
+    background: linear-gradient(135deg, var(--portal-accent), var(--portal-accent-dark));
+    border: none;
+    color: #fff;
+    box-shadow: 0 8px 22px var(--portal-glow);
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast), filter var(--transition-fast);
+}
+.btn-portal:hover {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+    box-shadow: 0 12px 30px var(--portal-glow);
+}
+
+.password-wrap { position: relative; }
+.password-wrap .form-control { padding-right: 42px; }
+.toggle-pw {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--color-text-tertiary);
+    cursor: pointer;
+    font-size: 1rem;
+    padding: 4px;
+}
+.toggle-pw:hover { color: var(--portal-accent); }
+
+.caps-hint {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+    font-size: var(--text-xs);
+    color: var(--color-warning);
+}
+.caps-hint.show { display: flex; }
+
+.demo-fill {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px dashed var(--portal-ring);
+    border-radius: var(--radius-md);
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--text-xs);
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    width: 100%;
+    text-align: center;
+    transition: all var(--transition-fast);
+    margin-bottom: var(--space-4);
+}
+.demo-fill:hover { color: var(--portal-accent); border-color: var(--portal-accent); }
+
+.auth-switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--space-4);
+    font-size: var(--text-xs);
+}
+.link-accent {
+    color: var(--portal-accent-light);
+    font-weight: var(--font-weight-semibold);
+    text-decoration: none;
+    cursor: pointer;
+}
+.link-accent:hover { text-decoration: underline; }
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    .cube, .sphere, .ring, .pyramid, .grid-floor, .streak,
+    .shield-grid, .float, .portal-badge {
+        animation: none !important;
+    }
+}

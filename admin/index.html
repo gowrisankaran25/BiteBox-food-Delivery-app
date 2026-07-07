@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BiteBox — Administrator Panel</title>
+    <!-- CDNs: FontAwesome, Chart.js -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar hide-mobile" style="z-index: var(--z-sticky);">
+        <div style="padding: var(--space-4) var(--space-5); display: flex; align-items: center; gap: var(--space-2); border-bottom: 1px solid var(--color-border);">
+            <span style="color: var(--color-primary); font-size: 1.8rem; display: inline-block; transform: rotate(-10deg);">🥘</span>
+            <div>
+                <div style="font-family: var(--font-display); font-size: var(--text-base); font-weight: var(--font-weight-bold); color: var(--color-text-primary); line-height: 1;">BiteBox</div>
+                <div style="font-size: 9px; color: var(--color-text-tertiary); font-weight: var(--font-weight-medium); margin-top: 4px; text-transform: uppercase;">Portal Console</div>
+            </div>
+        </div>
+        
+        <nav style="display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-4) var(--space-2);">
+            <div class="sidebar-header" style="font-size: 10px; font-weight: var(--font-weight-bold); color: var(--color-text-tertiary); padding: var(--space-2) var(--space-3); text-transform: uppercase; letter-spacing: 0.05em;">Main Overview</div>
+            <a href="#dashboard" class="nav-item active" data-view="dashboard">
+                <i class="fa-solid fa-chart-line"></i><span>Console Home</span>
+            </a>
+            <a href="#orders" class="nav-item" data-view="orders">
+                <i class="fa-solid fa-receipt"></i><span>All Orders</span>
+            </a>
+
+            <div class="sidebar-header" style="font-size: 10px; font-weight: var(--font-weight-bold); color: var(--color-text-tertiary); padding: var(--space-2) var(--space-3); text-transform: uppercase; letter-spacing: 0.05em; margin-top: var(--space-3);">Management</div>
+            <a href="#users" class="nav-item" data-view="users">
+                <i class="fa-solid fa-users"></i><span>Users Accounts</span>
+            </a>
+            <a href="#restaurants" class="nav-item" data-view="restaurants">
+                <i class="fa-solid fa-store"></i><span>Restaurants</span>
+            </a>
+            <a href="#riders" class="nav-item" data-view="riders">
+                <i class="fa-solid fa-motorcycle"></i><span>Delivery Riders</span>
+            </a>
+
+            <div class="sidebar-header" style="font-size: 10px; font-weight: var(--font-weight-bold); color: var(--color-text-tertiary); padding: var(--space-2) var(--space-3); text-transform: uppercase; letter-spacing: 0.05em; margin-top: var(--space-3);">Settings</div>
+            <a href="#coupons" class="nav-item" data-view="coupons">
+                <i class="fa-solid fa-ticket"></i><span>Promo Coupons</span>
+            </a>
+            <a href="#categories" class="nav-item" data-view="categories">
+                <i class="fa-solid fa-tags"></i><span>Food Categories</span>
+            </a>
+            <a href="#subscriptions" class="nav-item" data-view="subscriptions">
+                <i class="fa-solid fa-crown"></i><span>Subscriptions</span>
+            </a>
+            <a href="#support" class="nav-item" data-view="support">
+                <i class="fa-solid fa-headset"></i><span>Help Support</span>
+            </a>
+            <a href="#settings" class="nav-item" data-view="settings">
+                <i class="fa-solid fa-sliders"></i><span>Platform Settings</span>
+            </a>
+        </nav>
+        
+        <div style="margin-top: auto; padding: var(--space-4); border-top: 1px solid var(--color-border); display: flex; align-items: center; justify-content: space-between;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <div class="avatar" style="width: 32px; height: 32px; border-radius: 50%; background: var(--color-primary-gradient); display: flex; align-items: center; justify-content: center; font-weight: var(--font-weight-bold); font-size: var(--text-xs);" id="user-initials">A</div>
+                <div style="min-width: 0;">
+                    <div style="font-size: var(--text-xs); font-weight: var(--font-weight-bold); color: var(--color-text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" id="admin-name">Admin</div>
+                    <div style="font-size: 9px; color: var(--color-text-tertiary);">Super User</div>
+                </div>
+            </div>
+            <button id="logout-btn-sidebar" style="background: none; border: none; color: var(--color-text-tertiary); cursor: pointer; font-size: 1.1rem;" title="Logout"><i class="fa-solid fa-right-from-bracket"></i></button>
+        </div>
+    </aside>
+
+    <!-- Mobile Navigation Bottom Bar -->
+    <nav class="bottom-nav hide-desktop" style="z-index: var(--z-sticky);">
+        <a href="#dashboard" class="bottom-nav-item active" data-view="dashboard">
+            <i class="fa-solid fa-chart-line"></i><span>Home</span>
+        </a>
+        <a href="#orders" class="bottom-nav-item" data-view="orders">
+            <i class="fa-solid fa-receipt"></i><span>Orders</span>
+        </a>
+        <a href="#users" class="bottom-nav-item" data-view="users">
+            <i class="fa-solid fa-users"></i><span>Users</span>
+        </a>
+        <a href="#support" class="bottom-nav-item" data-view="support">
+            <i class="fa-solid fa-headset"></i><span>Support</span>
+        </a>
+        <a href="#settings" class="bottom-nav-item" data-view="settings">
+            <i class="fa-solid fa-sliders"></i><span>Config</span>
+        </a>
+    </nav>
+
+    <!-- Main Content Panel -->
+    <main class="main-content">
+        <!-- Top header -->
+        <header class="top-header" style="z-index: calc(var(--z-sticky) - 1);">
+            <div style="display: flex; align-items: center; gap: var(--space-3);">
+                <button class="hide-desktop" id="mobile-sidebar-toggle" style="background: none; border: none; color: var(--color-text-primary); font-size: 1.3rem; cursor: pointer;">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <h2 id="view-title-header" style="font-family: var(--font-display); font-size: var(--text-lg); font-weight: var(--font-weight-bold);">
+                    Administrator Console
+                </h2>
+            </div>
+        </header>
+
+        <!-- Dynamic page content views -->
+        <div class="page-content">
+
+            <!-- VIEW: Console Home Dashboard -->
+            <section id="view-dashboard" class="view animate-fade-in">
+                <!-- KPI Stats row -->
+                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-5); margin-bottom: var(--space-6);" class="kpi-grid">
+                    <div class="card" style="padding: var(--space-4); background: var(--color-bg-secondary); border: 1px solid var(--color-border); display: flex; flex-direction: column; gap: 4px;">
+                        <div style="font-size: var(--text-xs); color: var(--color-text-tertiary); font-weight: var(--font-weight-bold); text-transform: uppercase;">Total Orders</div>
+                        <div style="font-size: var(--text-2xl); font-weight: var(--font-weight-extrabold); color: var(--color-text-primary);" id="kpi-orders">0</div>
+                    </div>
+                    <div class="card" style="padding: var(--space-4); background: var(--color-bg-secondary); border: 1px solid var(--color-border); display: flex; flex-direction: column; gap: 4px;">
+                        <div style="font-size: var(--text-xs); color: var(--color-text-tertiary); font-weight: var(--font-weight-bold); text-transform: uppercase;">Gross Revenue</div>
+                        <div style="font-size: var(--text-2xl); font-weight: var(--font-weight-extrabold); color: var(--color-text-primary);" id="kpi-revenue">₹0.00</div>
+                    </div>
+                    <div class="card" style="padding: var(--space-4); background: var(--color-bg-secondary); border: 1px solid var(--color-border); display: flex; flex-direction: column; gap: 4px;">
+                        <div style="font-size: var(--text-xs); color: var(--color-text-tertiary); font-weight: var(--font-weight-bold); text-transform: uppercase;">Registered Users</div>
+                        <div style="font-size: var(--text-2xl); font-weight: var(--font-weight-extrabold); color: var(--color-text-primary);" id="kpi-users">0</div>
+                    </div>
+                    <div class="card" style="padding: var(--space-4); background: var(--color-bg-secondary); border: 1px solid var(--color-border); display: flex; flex-direction: column; gap: 4px;">
+                        <div style="font-size: var(--text-xs); color: var(--color-text-tertiary); font-weight: var(--font-weight-bold); text-transform: uppercase;">Online Riders</div>
+                        <div style="font-size: var(--text-2xl); font-weight: var(--font-weight-extrabold); color: var(--color-primary);" id="kpi-riders">0</div>
+                    </div>
+                </div>
+
+                <!-- Charts Layout -->
+                <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: var(--space-6); margin-bottom: var(--space-6);" class="charts-layout">
+                    <!-- Line sales -->
+                    <div class="card" style="padding: var(--space-5); background: var(--color-bg-secondary); border: 1px solid var(--color-border);">
+                        <h3 style="font-size: var(--text-sm); font-weight: var(--font-weight-bold); color: var(--color-text-primary); margin-bottom: var(--space-4);">Weekly Platform Revenue</h3>
+                        <div class="chart-container">
+                            <canvas id="admin-revenue-chart"></canvas>
+                        </div>
+                    </div>
+                    <!-- Status breakdown -->
+                    <div class="card" style="padding: var(--space-5); background: var(--color-bg-secondary); border: 1px solid var(--color-border);">
+                        <h3 style="font-size: var(--text-sm); font-weight: var(--font-weight-bold); color: var(--color-text-primary); margin-bottom: var(--space-4);">System Status Breakdown</h3>
+                        <div class="chart-container">
+                            <canvas id="admin-breakdown-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity Feed -->
+                <div class="card" style="padding: var(--space-5); background: var(--color-bg-secondary); border: 1px solid var(--color-border);">
+                    <h3 style="font-size: var(--text-sm); font-weight: var(--font-weight-bold); color: var(--color-text-primary); margin-bottom: var(--space-4);">Platform Activity Feed</h3>
+                    <div style="display: flex; flex-direction: column; gap: var(--space-3);" id="activity-feed-list">
+                        <!-- Injected by JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: All Orders Manage -->
+            <section id="view-orders" class="view hidden animate-fade-in">
+                <!-- Filters Bar -->
+                <div class="card" style="padding: var(--space-4); background: var(--color-bg-secondary); border: 1px solid var(--color-border); margin-bottom: var(--space-5); display: flex; gap: var(--space-4); align-items: center; flex-wrap: wrap;">
+                    <div class="form-group" style="margin: 0; min-width: 150px;">
+                        <select class="form-control" id="order-filter-status" style="height: 38px;">
+                            <option value="">All Statuses</option>
+                            <option value="placed">Placed</option>
+                            <option value="confirmed">Confirmed</option>
+                            <option value="preparing">Preparing</option>
+                            <option value="ready">Ready</option>
+                            <option value="picked_up">Picked Up</option>
+                            <option value="on_the_way">On the Way</option>
+                            <option value="delivered">Delivered</option>
+                            <option value="cancelled">Cancelled</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin: 0; flex: 1; min-width: 200px; position: relative;">
+                        <input type="text" id="order-search-input" class="form-control" placeholder="Search order code, customer, restaurant..." style="height: 38px; padding-left: 32px;">
+                        <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--color-text-tertiary);"></i>
+                    </div>
+                </div>
+
+                <!-- Orders logs table -->
+                <div class="card" style="padding: 0; background: var(--color-bg-secondary); border: 1px solid var(--color-border); overflow: hidden;">
+                    <div style="overflow-x: auto;">
+                        <table style="width: 100%; border-collapse: collapse; font-size: var(--text-sm); text-align: left;" class="data-table">
+                            <thead>
+                                <tr style="border-bottom: 2px solid var(--color-border); height: 45px; color: var(--color-text-secondary); background: var(--color-bg-elevated);">
+                                    <th style="padding-left: var(--space-4);">Order Number</th>
+                                    <th>Customer</th>
+                                    <th>Restaurant</th>
+                                    <th>Grand Total</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                    <th style="padding-right: var(--space-4); text-align: right;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-orders-rows">
+                                <!-- Injected by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: Users Manage -->
+            <section id="view-users" class="view hidden animate-fade-in">
+                <!-- User role selector chips -->
+                <div style="display: flex; gap: var(--space-2); margin-bottom: var(--space-5);" id="users-role-filters">
+                    <button class="filter-chip active" data-role="customer">Customers</button>
+                    <button class="filter-chip" data-role="restaurant">Restaurant Owners</button>
+                    <button class="filter-chip" data-role="rider">Delivery Riders</button>
+                </div>
+
+                <!-- Users table -->
+                <div class="card" style="padding: 0; background: var(--color-bg-secondary); border: 1px solid var(--color-border); overflow: hidden;">
+                    <div style="overflow-x: auto;">
+                        <table style="width: 100%; border-collapse: collapse; font-size: var(--text-sm); text-align: left;" class="data-table">
+                            <thead>
+                                <tr style="border-bottom: 2px solid var(--color-border); height: 45px; color: var(--color-text-secondary); background: var(--color-bg-elevated);">
+                                    <th style="padding-left: var(--space-4);">User Name</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Status</th>
+                                    <th>Joined Date</th>
+                                    <th style="padding-right: var(--space-4); text-align: right;">Account Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-users-rows">
+                                <!-- Injected by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: Restaurants Manage -->
+            <section id="view-restaurants" class="view hidden animate-fade-in">
+                <!-- Restaurants table -->
+                <div class="card" style="padding: 0; background: var(--color-bg-secondary); border: 1px solid var(--color-border); overflow: hidden;">
+                    <div style="overflow-x: auto;">
+                        <table style="width: 100%; border-collapse: collapse; font-size: var(--text-sm); text-align: left;" class="data-table">
+                            <thead>
+                                <tr style="border-bottom: 2px solid var(--color-border); height: 45px; color: var(--color-text-secondary); background: var(--color-bg-elevated);">
+                                    <th style="padding-left: var(--space-4);">Store Name</th>
+                                    <th>Cuisine</th>
+                                    <th>Avg Rating</th>
+                                    <th>Address</th>
+                                    <th>Status</th>
+                                    <th style="padding-right: var(--space-4); text-align: right;">Verify Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-restaurants-rows">
+                                <!-- Injected by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: Riders Manage -->
+            <section id="view-riders" class="view hidden animate-fade-in">
+                <!-- Riders table -->
+                <div class="card" style="padding: 0; background: var(--color-bg-secondary); border: 1px solid var(--color-border); overflow: hidden;">
+                    <div style="overflow-x: auto;">
+                        <table style="width: 100%; border-collapse: collapse; font-size: var(--text-sm); text-align: left;" class="data-table">
+                            <thead>
+                                <tr style="border-bottom: 2px solid var(--color-border); height: 45px; color: var(--color-text-secondary); background: var(--color-bg-elevated);">
+                                    <th style="padding-left: var(--space-4);">Rider Name</th>
+                                    <th>Vehicle Mode</th>
+                                    <th>License Plate</th>
+                                    <th>Verify Status</th>
+                                    <th>Online GPS</th>
+                                    <th style="padding-right: var(--space-4); text-align: right;">Verification Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-riders-rows">
+                                <!-- Injected by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: Coupons CRUD -->
+            <section id="view-coupons" class="view hidden animate-fade-in">
+                <div style="display: flex; justify-content: flex-end; margin-bottom: var(--space-4);">
+                    <button class="btn btn-primary" id="add-coupon-btn" style="padding: var(--space-2) var(--space-4); font-size: var(--text-sm);"><i class="fa-solid fa-plus" style="margin-right: 6px;"></i> Create Coupon</button>
+                </div>
+
+                <div class="card" style="padding: 0; background: var(--color-bg-secondary); border: 1px solid var(--color-border); overflow: hidden;">
+                    <div style="overflow-x: auto;">
+                        <table style="width: 100%; border-collapse: collapse; font-size: var(--text-sm); text-align: left;" class="data-table">
+                            <thead>
+                                <tr style="border-bottom: 2px solid var(--color-border); height: 45px; color: var(--color-text-secondary); background: var(--color-bg-elevated);">
+                                    <th style="padding-left: var(--space-4);">Coupon Code</th>
+                                    <th>Type</th>
+                                    <th>Value</th>
+                                    <th>Min Order</th>
+                                    <th>Expiry Date</th>
+                                    <th>Status</th>
+                                    <th style="padding-right: var(--space-4); text-align: right;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-coupons-rows">
+                                <!-- Injected by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: Food Categories list -->
+            <section id="view-categories" class="view hidden animate-fade-in">
+                <!-- Simple CRUD -->
+                <div style="display: flex; justify-content: flex-end; margin-bottom: var(--space-4);">
+                    <button class="btn btn-primary" id="add-category-btn" style="padding: var(--space-2) var(--space-4); font-size: var(--text-sm);"><i class="fa-solid fa-plus" style="margin-right: 6px;"></i> Add Category</button>
+                </div>
+
+                <div class="card" style="padding: 0; background: var(--color-bg-secondary); border: 1px solid var(--color-border); overflow: hidden; max-width: 600px;">
+                    <div style="overflow-x: auto;">
+                        <table style="width: 100%; border-collapse: collapse; font-size: var(--text-sm); text-align: left;" class="data-table">
+                            <thead>
+                                <tr style="border-bottom: 2px solid var(--color-border); height: 45px; color: var(--color-text-secondary); background: var(--color-bg-elevated);">
+                                    <th style="padding-left: var(--space-4); width: 80px;">Icon</th>
+                                    <th>Category Name</th>
+                                    <th>Sort Order</th>
+                                    <th style="padding-right: var(--space-4); text-align: right; width: 120px;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-categories-rows">
+                                <!-- Injected by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: Support tickets -->
+            <section id="view-support" class="view hidden animate-fade-in">
+                <!-- Support tickets table -->
+                <div class="card" style="padding: 0; background: var(--color-bg-secondary); border: 1px solid var(--color-border); overflow: hidden;">
+                    <div style="overflow-x: auto;">
+                        <table style="width: 100%; border-collapse: collapse; font-size: var(--text-sm); text-align: left;" class="data-table">
+                            <thead>
+                                <tr style="border-bottom: 2px solid var(--color-border); height: 45px; color: var(--color-text-secondary); background: var(--color-bg-elevated);">
+                                    <th style="padding-left: var(--space-4);">Ticket ID</th>
+                                    <th>User Accounts</th>
+                                    <th>Subject</th>
+                                    <th>Priority</th>
+                                    <th>Status</th>
+                                    <th>Opened Date</th>
+                                    <th style="padding-right: var(--space-4); text-align: right;">Manage</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-support-rows">
+                                <!-- Injected by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: Settings configuration -->
+            <section id="view-settings" class="view hidden animate-fade-in">
+                <div class="card" style="padding: var(--space-5); background: var(--color-bg-secondary); border: 1px solid var(--color-border); max-width: 600px;">
+                    <h3 style="font-size: var(--text-base); font-weight: var(--font-weight-bold); margin-bottom: var(--space-4);">Commission & Tax configurations</h3>
+                    <form id="admin-settings-form">
+                        <div class="form-group" style="margin-bottom: var(--space-3);">
+                            <label class="form-label">Platform Name</label>
+                            <input type="text" id="set-platform-name" class="form-control" required>
+                        </div>
+                        <div class="form-group" style="margin-bottom: var(--space-3);">
+                            <label class="form-label">Commission Rate (%)</label>
+                            <input type="number" id="set-commission-rate" class="form-control" required min="0" max="100">
+                        </div>
+                        <div class="form-group" style="margin-bottom: var(--space-3);">
+                            <label class="form-label">Tax Rate (%)</label>
+                            <input type="number" id="set-tax-rate" class="form-control" required min="0" max="100">
+                        </div>
+                        <div class="form-group" style="margin-bottom: var(--space-3);">
+                            <label class="form-label">Default Delivery Fee (₹)</label>
+                            <input type="number" id="set-delivery-fee" class="form-control" required min="0">
+                        </div>
+                        <div class="form-group" style="margin-bottom: var(--space-4);">
+                            <label class="form-label">Support Help Center Email</label>
+                            <input type="email" id="set-support-email" class="form-control" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">Save Global Configs</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- VIEW: Subscriptions Management -->
+            <section id="view-subscriptions" class="view hidden animate-fade-in">
+                <!-- KPI Stats row -->
+                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-5); margin-bottom: var(--space-6);">
+                    <div class="card" style="padding: var(--space-4); background: var(--color-bg-secondary); border: 1px solid var(--color-border); display: flex; flex-direction: column; gap: 4px;">
+                        <div style="font-size: var(--text-xs); color: var(--color-text-tertiary); font-weight: var(--font-weight-bold); text-transform: uppercase;">Active Subscribers</div>
+                        <div style="font-size: var(--text-2xl); font-weight: var(--font-weight-extrabold); color: var(--color-primary);" id="sub-active-count">0</div>
+                    </div>
+                    <div class="card" style="padding: var(--space-4); background: var(--color-bg-secondary); border: 1px solid var(--color-border); display: flex; flex-direction: column; gap: 4px;">
+                        <div style="font-size: var(--text-xs); color: var(--color-text-tertiary); font-weight: var(--font-weight-bold); text-transform: uppercase;">Total Subscribers</div>
+                        <div style="font-size: var(--text-2xl); font-weight: var(--font-weight-extrabold); color: var(--color-text-primary);" id="sub-total-count">0</div>
+                    </div>
+                    <div class="card" style="padding: var(--space-4); background: var(--color-bg-secondary); border: 1px solid var(--color-border); display: flex; flex-direction: column; gap: 4px;">
+                        <div style="font-size: var(--text-xs); color: var(--color-text-tertiary); font-weight: var(--font-weight-bold); text-transform: uppercase;">Monthly Revenue</div>
+                        <div style="font-size: var(--text-2xl); font-weight: var(--font-weight-extrabold); color: var(--color-success);" id="sub-monthly-revenue">₹0.00</div>
+                    </div>
+                    <div class="card" style="padding: var(--space-4); background: var(--color-bg-secondary); border: 1px solid var(--color-border); display: flex; flex-direction: column; gap: 4px;">
+                        <div style="font-size: var(--text-xs); color: var(--color-text-tertiary); font-weight: var(--font-weight-bold); text-transform: uppercase;">Plan Distribution</div>
+                        <div id="sub-plan-distribution" style="font-size: var(--text-sm); color: var(--color-text-secondary); margin-top: 4px;">
+                            <!-- Plan stats injected by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Subscriptions List -->
+                <div class="card" style="padding: var(--space-5); background: var(--color-bg-secondary); border: 1px solid var(--color-border);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-4);">
+                        <h3 style="font-size: var(--text-base); font-weight: var(--font-weight-bold); margin: 0;">All Subscriptions</h3>
+                        <button class="btn btn-secondary" id="refresh-subscriptions-btn" style="padding: var(--space-2) var(--space-4); font-size: var(--text-xs);">
+                            <i class="fa-solid fa-rotate-right"></i> Refresh
+                        </button>
+                    </div>
+                    <div style="overflow-x: auto;">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr style="border-bottom: 2px solid var(--color-border);">
+                                    <th style="padding: var(--space-3); text-align: left; font-size: var(--text-xs); font-weight: var(--font-weight-bold); color: var(--color-text-secondary);">User</th>
+                                    <th style="padding: var(--space-3); text-align: left; font-size: var(--text-xs); font-weight: var(--font-weight-bold); color: var(--color-text-secondary);">Plan</th>
+                                    <th style="padding: var(--space-3); text-align: left; font-size: var(--text-xs); font-weight: var(--font-weight-bold); color: var(--color-text-secondary);">Amount</th>
+                                    <th style="padding: var(--space-3); text-align: left; font-size: var(--text-xs); font-weight: var(--font-weight-bold); color: var(--color-text-secondary);">Start Date</th>
+                                    <th style="padding: var(--space-3); text-align: left; font-size: var(--text-xs); font-weight: var(--font-weight-bold); color: var(--color-text-secondary);">End Date</th>
+                                    <th style="padding: var(--space-3); text-align: left; font-size: var(--text-xs); font-weight: var(--font-weight-bold); color: var(--color-text-secondary);">Status</th>
+                                    <th style="padding: var(--space-3); text-align: right; font-size: var(--text-xs); font-weight: var(--font-weight-bold); color: var(--color-text-secondary);">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="subscriptions-list-rows">
+                                <!-- Injected by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="subscriptions-empty-state" class="hidden" style="text-align: center; padding: var(--space-6) 0; color: var(--color-text-secondary);">
+                        <i class="fa-solid fa-crown" style="font-size: 2rem; color: var(--color-text-tertiary); margin-bottom: var(--space-3);"></i>
+                        <p style="font-size: var(--text-sm);">No subscriptions found</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- ============================================================ -->
+    <!-- MODALS -->
+    <!-- ============================================================ -->
+
+    <!-- Modal: Coupon Create/Edit -->
+    <div class="modal-overlay" id="coupon-modal" style="z-index: var(--z-modal);">
+        <div class="modal" style="max-width: 480px; width: 100%;">
+            <div class="modal-header">
+                <h3 id="coupon-modal-title">Create Promo Coupon</h3>
+                <button class="modal-close" id="coupon-modal-close"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="coupon-form">
+                <input type="hidden" id="coupon-id">
+                <div class="modal-body" style="display: flex; flex-direction: column; gap: var(--space-3);">
+                    <div class="form-group">
+                        <label class="form-label">Coupon Promo Code</label>
+                        <input type="text" id="coup-code" class="form-control" required placeholder="e.g. WELCOME50" style="text-transform: uppercase;">
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3);">
+                        <div class="form-group">
+                            <label class="form-label">Type</label>
+                            <select id="coup-type" class="form-control">
+                                <option value="percentage">Percentage (%)</option>
+                                <option value="flat">Flat Discount (₹)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Discount Value</label>
+                            <input type="number" step="0.01" id="coup-value" class="form-control" required placeholder="50.00">
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3);">
+                        <div class="form-group">
+                            <label class="form-label">Min Order Total (₹)</label>
+                            <input type="number" id="coup-min-order" class="form-control" placeholder="100.00">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Max Discount Cap (₹)</label>
+                            <input type="number" id="coup-max-discount" class="form-control" placeholder="No limit">
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3);">
+                        <div class="form-group">
+                            <label class="form-label">Valid From</label>
+                            <input type="date" id="coup-from" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Valid Till</label>
+                            <input type="date" id="coup-till" class="form-control">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Max Usage Limit</label>
+                        <input type="number" id="coup-max-uses" class="form-control" placeholder="e.g. 100">
+                    </div>
+                    <div class="form-group">
+                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                            <input type="checkbox" id="coup-active" checked style="accent-color: var(--color-primary);">
+                            <span style="font-size: var(--text-sm);">Coupon is Active</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="coupon-modal-cancel">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Coupon</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Category Add/Edit -->
+    <div class="modal-overlay" id="category-modal" style="z-index: var(--z-modal);">
+        <div class="modal" style="max-width: 400px; width: 100%;">
+            <div class="modal-header">
+                <h3 id="category-modal-title">Add Category</h3>
+                <button class="modal-close" id="category-modal-close"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="category-form">
+                <input type="hidden" id="category-id">
+                <div class="modal-body" style="display: flex; flex-direction: column; gap: var(--space-3);">
+                    <div class="form-group">
+                        <label class="form-label">Category Name</label>
+                        <input type="text" id="cat-name" class="form-control" required placeholder="e.g. Desserts">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Icon Emoji</label>
+                        <input type="text" id="cat-icon" class="form-control" required placeholder="e.g. 🍰">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Sort Order</label>
+                        <input type="number" id="cat-sort" class="form-control" value="0">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="category-modal-cancel">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Category</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Support Reply Dialog -->
+    <div class="modal-overlay" id="support-modal" style="z-index: var(--z-modal);">
+        <div class="modal" style="max-width: 480px; width: 100%;">
+            <div class="modal-header">
+                <h3>Resolve Support Ticket</h3>
+                <button class="modal-close" id="support-modal-close"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="support-form">
+                <input type="hidden" id="support-ticket-id">
+                <div class="modal-body" style="display: flex; flex-direction: column; gap: var(--space-3);">
+                    <div>
+                        <div style="font-size: var(--text-xs); color: var(--color-text-secondary); text-transform: uppercase; font-weight: var(--font-weight-bold);">User Issue</div>
+                        <p style="font-size: var(--text-sm); font-weight: var(--font-weight-semibold); color: var(--color-text-primary);" id="support-subject-lbl">Subject</p>
+                        <p style="font-size: var(--text-xs); color: var(--color-text-secondary); margin-top: 4px;" id="support-message-lbl">Description message details</p>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Admin Response Reply</label>
+                        <textarea class="form-control" id="support-reply-text" rows="4" required placeholder="Type the refund details or issue resolutions message to send user..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="support-modal-cancel">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Submit Reply & Resolve</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Core Scripts -->
+    <script src="../js/api.js"></script>
+    <script src="../js/notifications.js"></script>
+    <script src="../js/utils.js"></script>
+    <script src="../js/admin.js"></script>
+</body>
+</html>
