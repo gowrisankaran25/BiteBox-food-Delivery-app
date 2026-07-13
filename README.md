@@ -65,3 +65,6 @@ All seed accounts use the password **`password123`**.
 | Rider      | suresh@email.com      |
 
 (Use the "Fill demo credentials" button on each portal to auto-fill.)
+## License
+
+This project is licensed under the Apache License 2.0. See the LICENSE file for details.
